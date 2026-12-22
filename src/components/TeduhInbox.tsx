@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Lock, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Lock, RefreshCw, Trash2 } from "lucide-react";
 import { extractOtp, type EmailMessage } from "@/lib/mail-utils";
 
 export type InboxFilter = "all" | "otp" | "recent";
@@ -16,7 +16,6 @@ interface TeduhInboxProps {
   onSelectMessage: (id: string) => void;
   onRefresh: () => void;
   onClearInbox: () => void;
-  onRestoreDummy: () => void;
   onCopyOtp: (otp: string) => void;
 }
 
@@ -58,7 +57,6 @@ export function TeduhInbox({
   onSelectMessage,
   onRefresh,
   onClearInbox,
-  onRestoreDummy,
   onCopyOtp,
 }: TeduhInboxProps) {
   const [copiedOtpId, setCopiedOtpId] = useState<string | null>(null);
@@ -146,16 +144,10 @@ export function TeduhInbox({
       {/* List */}
       <div className="flex-1 overflow-y-auto">
         {totalCount === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-            <p className="text-sm font-medium text-text-muted">Inbox kosong</p>
-            <button
-              type="button"
-              onClick={onRestoreDummy}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-fg transition-opacity hover:opacity-90"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Muat Contoh</span>
-            </button>
+          <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+            <p className="text-sm font-medium text-text-muted">
+              Belum ada email masuk
+            </p>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">

@@ -17,11 +17,11 @@ import {
   Copy,
   Globe,
   Lock,
+  MailOpen,
   Moon,
   Pencil,
   QrCode,
   RefreshCw,
-  RotateCcw,
   Shuffle,
   Sun,
   Trash2,
@@ -46,6 +46,7 @@ interface UnifiedSidebarInboxProps {
   ready: boolean;
   messages: EmailMessage[];
   totalCount: number;
+  loadingInbox: boolean;
   selectedId: string | null;
   filter: InboxFilter;
   refreshing: boolean;
@@ -59,7 +60,6 @@ interface UnifiedSidebarInboxProps {
   onSelectMessage: (id: string) => void;
   onRefresh: () => void;
   onClearInbox: () => void;
-  onRestoreDummy: () => void;
   onCopyOtp: (otp: string) => void;
   onNotify: (message: string, tone?: "success" | "info") => void;
 }
@@ -101,6 +101,7 @@ export function UnifiedSidebarInbox({
   ready,
   messages,
   totalCount,
+  loadingInbox,
   selectedId,
   filter,
   refreshing,
@@ -114,7 +115,6 @@ export function UnifiedSidebarInbox({
   onSelectMessage,
   onRefresh,
   onClearInbox,
-  onRestoreDummy,
   onCopyOtp,
   onNotify,
 }: UnifiedSidebarInboxProps) {
@@ -602,19 +602,24 @@ export function UnifiedSidebarInbox({
 
         {/* Scrollable Inbox List */}
         <div className="flex-1 overflow-y-auto">
-          {totalCount === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-              <p className="text-sm font-medium text-text-muted">
-                Inbox kosong
+          {loadingInbox ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6 py-10 text-center">
+              <RefreshCw className="h-5 w-5 animate-spin text-accent/70" />
+              <p className="text-xs font-medium text-text-muted">
+                Memuat kotak masuk...
               </p>
-              <button
-                type="button"
-                onClick={onRestoreDummy}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-fg transition-opacity hover:opacity-90"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Muat Contoh</span>
-              </button>
+            </div>
+          ) : totalCount === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6 py-10 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent/75">
+                <MailOpen className="h-5 w-5" strokeWidth={1.6} />
+              </span>
+              <p className="text-sm font-semibold text-foreground">
+                Belum ada email masuk
+              </p>
+              <p className="max-w-[220px] text-xs leading-relaxed text-text-muted">
+                Email baru yang dikirim ke alamat ini akan tampil otomatis.
+              </p>
             </div>
           ) : messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center">

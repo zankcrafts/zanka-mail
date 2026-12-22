@@ -5,13 +5,17 @@ import { UnifiedSidebarInbox } from "./UnifiedSidebarInbox";
 import { type InboxFilter } from "./TeduhInbox";
 import { TeduhReader } from "./TeduhReader";
 import { Toast, type ToastState } from "./Toast";
-import { createDummyInbox } from "@/lib/dummy-data";
 import {
   AVAILABLE_DOMAINS,
   extractOtp,
   generateRandomEmail,
   type EmailMessage,
 } from "@/lib/mail-utils";
+import {
+  mapSupabaseEmailToMessage,
+  supabase,
+  type SupabaseEmailRow,
+} from "@/lib/supabase";
 
 const STORAGE_EMAIL_KEY = "teduhmail-active-email";
 const STORAGE_HISTORY_KEY = "teduhmail-session-history";
@@ -44,12 +48,11 @@ async function copyText(text: string): Promise<boolean> {
 
 export function TempMailApp() {
   const [ready, setReady] = useState(false);
-  const [username, setUsername] = useState("teduh.daun101");
+  const [username, setUsername] = useState("zanka");
   const [domain, setDomain] = useState<string>(AVAILABLE_DOMAINS[0]);
   const [history, setHistory] = useState<string[]>([]);
-  const [messages, setMessages] = useState<EmailMessage[]>(() =>
-    createDummyInbox()
-  );
+  const [messages, setMessages] = useState<EmailMessage[]>([]);
+  const [loadingInbox, setLoadingInbox] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<InboxFilter>("all");
   const [readerExpanded, setReaderExpanded] = useState(false);
@@ -99,6 +102,38 @@ export function TempMailApp() {
     []
   );
 
+  const fetchEmails = useCallback(
+    async (targetEmail: string, options?: { showToast?: boolean }) => {
+      if (!supabase) {
+        setMessages([]);
+        setLoadingInbox(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("emails")
+        .select("id, recipient, sender, subject, body_text, body_html, created_at")
+        .ilike("recipient", targetEmail)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Gagal mengambil email dari Supabase:", error.message);
+        if (options?.showToast) {
+          notify("Gagal memuat inbox", "info");
+        }
+        return;
+      }
+
+      const rows = (data ?? []) as SupabaseEmailRow[];
+      setMessages(rows.map((row) => mapSupabaseEmailToMessage(row, false)));
+      if (options?.showToast) {
+        notify("Inbox diperbarui", "info");
+      }
+    },
+    [notify]
+  );
+
+  // Initialize active email & history from localStorage
   useEffect(() => {
     let initialUsername = "";
     let initialDomain: string = AVAILABLE_DOMAINS[0];
@@ -153,6 +188,65 @@ export function TempMailApp() {
     return () => window.cancelAnimationFrame(frameId);
   }, [pushHistory, saveEmailAndHistory]);
 
+  // Fetch emails from Supabase & subscribe to Realtime INSERT for active email
+  useEffect(() => {
+    if (!ready || !supabase) return;
+
+    const client = supabase;
+    let active = true;
+
+    const loadInitial = async () => {
+      setLoadingInbox(true);
+      const { data, error } = await client
+        .from("emails")
+        .select("id, recipient, sender, subject, body_text, body_html, created_at")
+        .ilike("recipient", email)
+        .order("created_at", { ascending: false });
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Gagal mengambil email dari Supabase:", error.message);
+        setMessages([]);
+      } else {
+        const rows = (data ?? []) as SupabaseEmailRow[];
+        setMessages(rows.map((row) => mapSupabaseEmailToMessage(row, false)));
+      }
+      setLoadingInbox(false);
+    };
+
+    void loadInitial();
+
+    const channel = client
+      .channel(`emails:${email.toLowerCase()}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "emails",
+        },
+        (payload) => {
+          const row = payload.new as SupabaseEmailRow;
+          if (!row?.recipient) return;
+          if (row.recipient.toLowerCase() !== email.toLowerCase()) return;
+
+          const incoming = mapSupabaseEmailToMessage(row, true);
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === incoming.id)) return prev;
+            return [incoming, ...prev];
+          });
+          notify("Email baru masuk");
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      void client.removeChannel(channel);
+    };
+  }, [ready, email, notify]);
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -179,6 +273,10 @@ export function TempMailApp() {
       const nextEmail = `${nextUsername}@${nextDomain}`;
       setUsername(nextUsername);
       setDomain(nextDomain);
+      setSelectedId(null);
+      setMobileModalOpen(false);
+      setReaderExpanded(false);
+      setMessages([]);
       setHistory((prev) => {
         const nextHistory = pushHistory(nextEmail, prev);
         saveEmailAndHistory(nextEmail, nextHistory);
@@ -254,7 +352,15 @@ export function TempMailApp() {
   }, []);
 
   const handleDeleteMessage = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      if (supabase) {
+        const { error } = await supabase.from("emails").delete().eq("id", id);
+        if (error) {
+          console.error("Gagal menghapus email:", error.message);
+          notify("Gagal menghapus pesan", "info");
+          return;
+        }
+      }
       setMessages((prev) => {
         const remaining = prev.filter((m) => m.id !== id);
         if (selectedId === id) {
@@ -269,28 +375,31 @@ export function TempMailApp() {
     [notify, selectedId]
   );
 
-  const handleClearInbox = useCallback(() => {
+  const handleClearInbox = useCallback(async () => {
+    if (supabase) {
+      const { error } = await supabase
+        .from("emails")
+        .delete()
+        .ilike("recipient", email);
+      if (error) {
+        console.error("Gagal mengosongkan inbox:", error.message);
+        notify("Gagal mengosongkan inbox", "info");
+        return;
+      }
+    }
     setMessages([]);
     setSelectedId(null);
     setMobileModalOpen(false);
     setReaderExpanded(false);
     notify("Inbox dikosongkan", "info");
-  }, [notify]);
+  }, [email, notify]);
 
-  const handleRestoreDummy = useCallback(() => {
-    setMessages(createDummyInbox());
-    setFilter("all");
-    notify("Contoh email dimuat");
-  }, [notify]);
-
-  const handleRefresh = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
     if (refreshing) return;
     setRefreshing(true);
-    window.setTimeout(() => {
-      setRefreshing(false);
-      notify("Inbox diperbarui", "info");
-    }, 600);
-  }, [notify, refreshing]);
+    await fetchEmails(email, { showToast: true });
+    setRefreshing(false);
+  }, [email, fetchEmails, refreshing]);
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-reader text-foreground lg:h-screen">
@@ -306,6 +415,7 @@ export function TempMailApp() {
             ready={ready}
             messages={filteredMessages}
             totalCount={messages.length}
+            loadingInbox={loadingInbox}
             selectedId={selectedId}
             filter={filter}
             refreshing={refreshing}
@@ -317,9 +427,8 @@ export function TempMailApp() {
             onClearHistory={handleClearHistory}
             onFilterChange={setFilter}
             onSelectMessage={handleSelectMessage}
-            onRefresh={handleRefresh}
-            onClearInbox={handleClearInbox}
-            onRestoreDummy={handleRestoreDummy}
+            onRefresh={() => void handleRefresh()}
+            onClearInbox={() => void handleClearInbox()}
             onCopyOtp={handleCopyOtp}
             onNotify={notify}
           />
@@ -332,7 +441,7 @@ export function TempMailApp() {
           message={selectedMessage}
           expanded={readerExpanded}
           onToggleExpand={() => setReaderExpanded((prev) => !prev)}
-          onDelete={handleDeleteMessage}
+          onDelete={(id) => void handleDeleteMessage(id)}
           onCopyOtp={handleCopyOtp}
         />
       </div>
@@ -351,7 +460,7 @@ export function TempMailApp() {
           >
             <TeduhReader
               message={selectedMessage}
-              onDelete={handleDeleteMessage}
+              onDelete={(id) => void handleDeleteMessage(id)}
               onCopyOtp={handleCopyOtp}
               onCloseMobile={() => setMobileModalOpen(false)}
             />
