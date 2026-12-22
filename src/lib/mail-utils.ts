@@ -1,7 +1,5 @@
 export const AVAILABLE_DOMAINS = [
-  "domain1.my.id",
-  "domain2.site",
-  "domain3.online",
+  "zankstore.my.id",
 ] as const;
 
 export type DomainOption = (typeof AVAILABLE_DOMAINS)[number];

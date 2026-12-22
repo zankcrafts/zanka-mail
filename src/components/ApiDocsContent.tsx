@@ -10,14 +10,14 @@ const ENDPOINTS = [
     path: "/api/v1/domains",
     curl: `curl "http://localhost:3000/api/v1/domains"`,
     response: `{
-  "domains": ["domain1.my.id", "domain2.site", "domain3.online"]
+  "domains": ["zankstore.my.id"]
 }`,
   },
   {
     id: "inbox",
     method: "GET",
     path: "/api/v1/inbox?email={address}",
-    curl: `curl "http://localhost:3000/api/v1/inbox?email=teduh.daun101@domain1.my.id"`,
+    curl: `curl "http://localhost:3000/api/v1/inbox?email=nama@zankstore.my.id"`,
     response: `{
   "count": 2,
   "messages": [
