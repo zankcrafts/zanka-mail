@@ -1,33 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, FileCode2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { ZankaLogo } from "./ZankaLogo";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 flex h-11 items-center justify-between border-b border-ide-border bg-ide-bg px-4">
-      <div className="flex items-center gap-3.5">
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-3 w-3 rounded-full bg-ide-pink" />
-          <span className="h-3 w-3 rounded-full bg-ide-amber" />
-          <span className="h-3 w-3 rounded-full bg-ide-green" />
-        </div>
-
-        <Link
-          href="/"
-          className="inline-flex h-11 items-center gap-2 border-x border-ide-border border-t-2 border-t-ide-cyan bg-ide-panel px-3 font-mono text-xs font-semibold text-ide-fg transition-colors hover:text-ide-cyan"
-        >
-          <FileCode2 className="h-3.5 w-3.5 text-ide-purple" />
-          <span>api-docs.md</span>
-        </Link>
-      </div>
+    <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-ide-border bg-ide-bg/90 px-4 backdrop-blur-md">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 transition-opacity hover:opacity-90"
+      >
+        <ZankaLogo className="h-7 w-7 shrink-0" />
+        <span className="inline-flex items-center font-mono text-[14px] font-bold tracking-[0.08em] text-ide-fg">
+          <span>ZANKA</span>
+          <span className="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]" />
+          <span className="bg-gradient-to-r from-sky-400 to-purple-400 bg-clip-text text-transparent">
+            MAIL
+          </span>
+        </span>
+      </Link>
 
       <Link
         href="/"
-        className="inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-cyan transition-colors hover:border-ide-cyan/50 hover:bg-ide-elevated"
+        className="ide-btn-glow inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-cyan transition-all hover:border-ide-cyan/50 hover:bg-ide-elevated"
       >
         <ArrowLeft className="h-3 w-3" />
-        <span>zanka-mail.tsx</span>
+        <span>Inbox</span>
       </Link>
     </header>
   );

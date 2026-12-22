@@ -2,12 +2,12 @@
 
 @theme inline {
   --color-ide-bg: #0f111a;
-  --color-ide-main: #1a1b26;
-  --color-ide-panel: #161822;
-  --color-ide-elevated: #1f2335;
-  --color-ide-border: #292e42;
-  --color-ide-fg: #c0caf5;
-  --color-ide-comment: #6b749e;
+  --color-ide-main: #151722;
+  --color-ide-panel: #131520;
+  --color-ide-elevated: #1c2033;
+  --color-ide-border: #272c42;
+  --color-ide-fg: #cdd6f4;
+  --color-ide-comment: #6f78a3;
   --color-ide-cyan: #7dcfff;
   --color-ide-purple: #bb9af7;
   --color-ide-green: #9ece6a;
@@ -20,31 +20,84 @@
 :root {
   color-scheme: dark;
   --background: #0f111a;
-  --foreground: #c0caf5;
+  --foreground: #cdd6f4;
 }
 
 html,
 body {
   background-color: #0f111a;
-  color: #c0caf5;
+  color: #cdd6f4;
   font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Subtle Tokyo Night syntax card */
-.ide-email-card {
-  background: linear-gradient(145deg, #161822 0%, #1a1b26 60%, #1f2335 100%);
-  box-shadow:
-    0 12px 28px -14px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(125, 207, 255, 0.14);
+/* Subtle dot-grid + ambient cyan/purple glow for right panel */
+.ide-reader-atmosphere {
+  background-color: #121420;
+  background-image:
+    radial-gradient(ellipse 55% 42% at 18% 18%, rgba(56, 189, 248, 0.085), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 82% 76%, rgba(168, 85, 247, 0.095), transparent 72%),
+    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
-/* Subtle OTP banner */
+/* Crisp cyan/purple gradient border wrapper for email card */
+.ide-gradient-border {
+  padding: 1px;
+  border-radius: 0.9rem;
+  background: linear-gradient(
+    130deg,
+    rgba(56, 189, 248, 0.65) 0%,
+    rgba(124, 124, 248, 0.38) 50%,
+    rgba(168, 85, 247, 0.65) 100%
+  );
+  box-shadow:
+    0 14px 36px -16px rgba(56, 189, 248, 0.25),
+    0 8px 24px -14px rgba(168, 85, 247, 0.3);
+}
+
+.ide-email-card {
+  border-radius: calc(0.9rem - 1px);
+  background: linear-gradient(155deg, #141827 0%, #171b2c 60%, #1a1e31 100%);
+}
+
+/* Subtle OTP spotlight banner */
 .ide-otp-banner {
   background: linear-gradient(
-    110deg,
-    rgba(158, 206, 106, 0.12) 0%,
-    rgba(125, 207, 255, 0.08) 100%
+    112deg,
+    rgba(158, 206, 106, 0.14) 0%,
+    rgba(56, 189, 248, 0.1) 60%,
+    rgba(168, 85, 247, 0.08) 100%
   );
+}
+
+/* Ambient float for empty-state logo */
+@keyframes soft-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-soft-float {
+  animation: soft-float 4.5s ease-in-out infinite;
+}
+
+@keyframes copy-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-copy-pop {
+  animation: copy-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Waveform bars animation */
@@ -117,7 +170,12 @@ body {
   animation: slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* IDE-style crisp scrollbars */
+/* Hover glow helper */
+.ide-btn-glow:hover {
+  box-shadow: 0 0 18px -6px rgba(125, 207, 255, 0.45);
+}
+
+/* Crisp IDE scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -128,10 +186,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #292e42;
+  background: #2b314a;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b4261;
+  background: #3d4568;
 }

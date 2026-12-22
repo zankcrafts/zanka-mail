@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Code2, FileCode2 } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { UnifiedSidebarInbox } from "./UnifiedSidebarInbox";
 import { type InboxFilter } from "./TeduhInbox";
 import { TeduhReader } from "./TeduhReader";
 import { Toast, type ToastState } from "./Toast";
+import { ZankaLogo } from "./ZankaLogo";
 import {
   AVAILABLE_DOMAINS,
   extractOtp,
@@ -404,34 +405,45 @@ export function TempMailApp() {
   }, [email, fetchEmails, refreshing]);
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-ide-bg text-ide-fg lg:h-screen">
-      {/* IDE Window / Tab Header Bar */}
-      <header className="flex h-11 shrink-0 items-center justify-between border-b border-ide-border bg-ide-bg px-3.5 sm:px-4">
-        <div className="flex min-w-0 items-center gap-3.5">
+    <div className="flex min-h-[100dvh] w-full flex-col bg-ide-bg text-ide-fg lg:h-screen lg:overflow-hidden">
+      {/* Window / Brand Header Bar */}
+      <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-ide-border bg-ide-bg/90 px-3.5 backdrop-blur-md sm:px-4">
+        <div className="flex min-w-0 items-center gap-3">
           {/* macOS Window Control Dots */}
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-3 w-3 rounded-full bg-ide-pink" />
-            <span className="h-3 w-3 rounded-full bg-ide-amber" />
-            <span className="h-3 w-3 rounded-full bg-ide-green" />
+          <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-ide-pink" />
+            <span className="h-2.5 w-2.5 rounded-full bg-ide-amber" />
+            <span className="h-2.5 w-2.5 rounded-full bg-ide-green" />
           </div>
 
-          {/* Active File Tab */}
-          <div className="flex h-11 items-center gap-2 border-x border-ide-border border-t-2 border-t-ide-purple bg-ide-panel px-3.5 font-mono text-xs">
-            <FileCode2 className="h-3.5 w-3.5 text-ide-cyan" />
-            <span className="font-semibold text-ide-fg">zanka-mail.tsx</span>
-          </div>
+          <span className="hidden h-4 w-px bg-ide-border sm:block" aria-hidden="true" />
+
+          {/* Custom Zanka SVG Logo + ZANKA.MAIL Wordmark */}
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 transition-opacity hover:opacity-90"
+          >
+            <ZankaLogo className="h-7 w-7 shrink-0" />
+            <span className="inline-flex items-center font-mono text-[14px] font-bold tracking-[0.08em] text-ide-fg sm:text-[15px]">
+              <span>ZANKA</span>
+              <span className="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]" />
+              <span className="bg-gradient-to-r from-sky-400 to-purple-400 bg-clip-text text-transparent">
+                MAIL
+              </span>
+            </span>
+          </Link>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <Link
             href="/api-docs"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-purple transition-colors hover:border-ide-purple/50 hover:bg-ide-elevated"
+            className="ide-btn-glow inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-purple transition-all hover:border-ide-purple/55 hover:bg-ide-elevated"
           >
             <Code2 className="h-3 w-3" />
             <span className="hidden sm:inline">api-docs.md</span>
           </Link>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ide-green">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-ide-green">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ide-green opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#9ece6a]" />
@@ -441,10 +453,10 @@ export function TempMailApp() {
         </div>
       </header>
 
-      {/* Main 2-Panel IDE Workspace */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      {/* Main Workspace (Scrollable on mobile, split 2-panel on desktop) */}
+      <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
         {!readerExpanded && (
-          <div className="flex min-h-0 flex-1 overflow-hidden lg:flex-none">
+          <div className="flex flex-1 flex-col pb-2 lg:min-h-0 lg:flex-none lg:overflow-hidden lg:pb-0">
             <UnifiedSidebarInbox
               username={username}
               domain={domain}
@@ -486,27 +498,25 @@ export function TempMailApp() {
         </div>
       </div>
 
-      {/* Bottom IDE Status Bar */}
-      <footer className="flex h-7 shrink-0 items-center justify-between border-t border-ide-border bg-ide-bg px-3.5 font-mono text-[10.5px] text-ide-comment">
+      {/* Responsive Bottom Status Bar */}
+      <footer className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-ide-border bg-ide-bg px-3.5 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] font-mono text-[10.5px] text-ide-comment">
         <div className="flex min-w-0 items-center gap-3">
           <span className="inline-flex items-center gap-1.5 font-semibold text-ide-green">
-            <span className="h-1.5 w-1.5 rounded-full bg-ide-green" />
+            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_6px_#9ece6a]" />
             <span>LISTENING</span>
           </span>
           <span className="hidden truncate sm:inline">
             supabase: <span className="text-ide-cyan">public.emails</span>
           </span>
-          <span className="hidden md:inline">
-            <span className="text-ide-purple">rows:</span>{" "}
+          <span className="inline-flex items-center gap-1">
+            <span className="text-ide-purple">rows:</span>
             <span className="text-ide-amber">{messages.length}</span>
           </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden sm:inline">
-            domain: <span className="text-ide-cyan">{domain}</span>
-          </span>
-          <span>UTF-8</span>
+          <span className="truncate text-ide-cyan">@{domain}</span>
+          <span className="hidden sm:inline">UTF-8</span>
         </div>
       </footer>
 

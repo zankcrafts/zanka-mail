@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "zanka-mail.tsx — Zanka Mail",
+  title: "ZANKA.MAIL — Realtime Temp Mail",
   description:
     "Realtime temporary email client powered by Cloudflare Email Routing & Supabase.",
 };

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { extractOtp, type EmailMessage } from "@/lib/mail-utils";
 import { getInitials } from "./TeduhInbox";
+import { ZankaLogo } from "./ZankaLogo";
 
 interface TeduhReaderProps {
   message: EmailMessage | null;
@@ -39,20 +40,26 @@ export function TeduhReader({
     return (
       <main
         aria-label="Email Reader"
-        className="flex h-full flex-1 flex-col items-center justify-center bg-ide-main px-6 text-center font-mono"
+        className="ide-reader-atmosphere flex h-full flex-1 flex-col items-center justify-center px-6 text-center"
       >
-        <div className="rounded-xl border border-ide-border bg-ide-panel/80 px-6 py-5 text-left text-xs leading-7 text-ide-comment shadow-lg">
-          <p>
-            <span className="text-ide-purple">const</span>{" "}
-            <span className="text-ide-fg">viewer</span>{" "}
-            <span className="text-ide-comment">=</span>{" "}
-            <span className="text-ide-cyan">await</span>{" "}
-            <span className="text-ide-amber">openMessage</span>
-            <span className="text-ide-fg">(selectedId);</span>
+        <div className="flex flex-col items-center">
+          <div className="animate-soft-float relative">
+            <div className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-sky-400/18 via-purple-500/12 to-transparent blur-2xl" />
+            <ZankaLogo className="relative h-20 w-20 opacity-85" />
+          </div>
+
+          <p className="mt-5 text-sm font-semibold tracking-wide text-ide-fg/90">
+            Ready to receive packets
           </p>
-          <p className="mt-1 text-ide-comment">
-            {`// Pilih email dari panel kiri untuk melihat isi & kode OTP.`}
+          <p className="mt-1.5 font-mono text-xs text-ide-comment">
+            {`// Select an email on the left to inspect its payload`}
           </p>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-ide-border bg-ide-panel/80 px-3 py-1 font-mono text-[11px] text-ide-comment backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#9ece6a]" />
+            <span>
+              stream: <span className="text-ide-cyan">public.emails</span>
+            </span>
+          </div>
         </div>
       </main>
     );
@@ -72,7 +79,7 @@ export function TeduhReader({
   return (
     <main
       aria-label="Email Reader"
-      className="flex h-full min-w-0 flex-1 flex-col bg-ide-main"
+      className="ide-reader-atmosphere flex h-full min-w-0 flex-1 flex-col"
     >
       {/* Reader Header */}
       <div className="flex shrink-0 items-start justify-between gap-4 border-b border-ide-border bg-ide-panel/60 px-5 py-4 sm:px-7 sm:py-5">

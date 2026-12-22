@@ -199,11 +199,12 @@ export function UnifiedSidebarInbox({
   };
 
   return (
-    <aside className="flex h-full w-full flex-col bg-ide-panel lg:w-[410px] lg:shrink-0 lg:border-r lg:border-ide-border">
-      {/* Active Email Block (Syntax-highlighted IDE Card) */}
+    <aside className="flex w-full flex-col bg-ide-panel lg:h-full lg:w-[410px] lg:shrink-0 lg:border-r lg:border-ide-border">
+      {/* Active Email Block (Gradient Border IDE Card) */}
       <div className="shrink-0 border-b border-ide-border p-3.5">
         <div ref={qrRef} className="relative">
-          <div className="ide-email-card rounded-xl border border-ide-border p-3.5">
+          <div className="ide-gradient-border">
+            <div className="ide-email-card p-3.5">
             {/* Syntax Header */}
             <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
               <span>
@@ -263,7 +264,7 @@ export function UnifiedSidebarInbox({
                 disabled={!ready}
                 title="QR Code"
                 aria-label="QR Code"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-ide-border bg-ide-bg text-ide-purple transition-colors hover:border-ide-purple/50 hover:bg-ide-elevated disabled:opacity-50"
+                className="ide-btn-glow inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-ide-border bg-ide-bg text-ide-purple transition-all hover:border-ide-purple/60 hover:bg-ide-elevated disabled:opacity-50"
               >
                 <QrCode className="h-3.5 w-3.5" />
               </button>
@@ -274,21 +275,26 @@ export function UnifiedSidebarInbox({
                 disabled={!ready}
                 title="Salin Email"
                 aria-label="Salin Email"
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ide-green/40 bg-ide-green/15 px-2.5 font-mono text-[11px] font-semibold text-ide-green transition-colors hover:bg-ide-green/25 disabled:opacity-50"
+                className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 font-mono text-[11px] font-bold transition-all active:scale-95 disabled:opacity-50 ${
+                  copied
+                    ? "animate-copy-pop bg-ide-green text-ide-bg shadow-[0_0_20px_-4px_rgba(158,206,106,0.75)]"
+                    : "border border-ide-green/50 bg-ide-green/18 text-ide-green hover:bg-ide-green/28 hover:shadow-[0_0_18px_-5px_rgba(158,206,106,0.55)]"
+                }`}
               >
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    <span>OK</span>
+                    <span>COPIED</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    <span>Copy</span>
+                    <span>COPY</span>
                   </>
                 )}
               </button>
             </div>
+          </div>
           </div>
 
           {/* Mini QR Code Popover */}
@@ -330,7 +336,7 @@ export function UnifiedSidebarInbox({
             onClick={onRandomize}
             disabled={!ready}
             title="Generate random email"
-            className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ide-border bg-ide-bg text-[11px] font-medium text-ide-purple transition-colors hover:border-ide-purple/45 hover:bg-ide-elevated disabled:opacity-50"
+            className="ide-btn-glow inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ide-border bg-ide-bg text-[11px] font-medium text-ide-purple transition-all hover:border-ide-purple/55 hover:bg-ide-elevated disabled:opacity-50"
           >
             <Shuffle className="h-3 w-3" />
             <span>random()</span>
@@ -342,10 +348,10 @@ export function UnifiedSidebarInbox({
             disabled={!ready}
             aria-expanded={showCustom}
             title="Custom username (smart paste)"
-            className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-colors disabled:opacity-50 ${
+            className={`ide-btn-glow inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-all disabled:opacity-50 ${
               showCustom
-                ? "border-ide-cyan/50 bg-ide-cyan/15 text-ide-cyan"
-                : "border-ide-border bg-ide-bg text-ide-cyan transition-colors hover:border-ide-cyan/45 hover:bg-ide-elevated"
+                ? "border-ide-cyan/60 bg-ide-cyan/18 text-ide-cyan"
+                : "border-ide-border bg-ide-bg text-ide-cyan hover:border-ide-cyan/55 hover:bg-ide-elevated"
             }`}
           >
             <Pencil className="h-3 w-3" />
@@ -357,10 +363,10 @@ export function UnifiedSidebarInbox({
             onClick={toggleHistory}
             aria-expanded={showHistory}
             title="Riwayat sesi"
-            className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
+            className={`ide-btn-glow inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-all ${
               showHistory
-                ? "border-ide-amber/50 bg-ide-amber/15 text-ide-amber"
-                : "border-ide-border bg-ide-bg text-ide-amber hover:border-ide-amber/45 hover:bg-ide-elevated"
+                ? "border-ide-amber/60 bg-ide-amber/18 text-ide-amber"
+                : "border-ide-border bg-ide-bg text-ide-amber hover:border-ide-amber/55 hover:bg-ide-elevated"
             }`}
           >
             <Clock className="h-3 w-3" />
@@ -545,22 +551,22 @@ export function UnifiedSidebarInbox({
         </div>
 
         {/* Scrollable Log List */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto pb-6 lg:pb-0">
           {loadingInbox ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono">
+            <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono lg:h-full">
               <RefreshCw className="h-4 w-4 animate-spin text-ide-purple" />
               <p className="text-xs text-ide-comment">
                 {`// Fetching packets from Supabase...`}
               </p>
             </div>
           ) : totalCount === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center font-mono">
+            <div className="flex min-h-[220px] flex-col items-center justify-center px-6 py-10 text-center font-mono lg:h-full">
               <p className="max-w-[260px] text-xs leading-relaxed text-ide-comment">
                 {`// 0 emails received. Waiting for incoming packets...`}
               </p>
             </div>
           ) : messages.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono">
+            <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono lg:h-full">
               <p className="text-xs text-ide-comment">
                 {`// 0 matches for filter "${filter}"`}
               </p>
