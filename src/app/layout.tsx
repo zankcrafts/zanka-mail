@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -12,26 +11,14 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Zanka Mail",
-  description: "Workspace email sementara yang kalem, modern, dan bersih.",
+  title: "zanka-mail.tsx — Zanka Mail",
+  description:
+    "Realtime temporary email client powered by Cloudflare Email Routing & Supabase.",
 };
-
-const themeInitScript = `
-(function() {
-  try {
-    var saved = localStorage.getItem('teduhmail-theme');
-    if (saved === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  } catch (e) {}
-})();
-`;
 
 export default function RootLayout({
   children,
@@ -41,14 +28,10 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="min-h-full bg-reader text-foreground selection:bg-accent-soft selection:text-accent">
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="min-h-full bg-ide-bg text-ide-fg selection:bg-ide-purple/30 selection:text-ide-cyan">
+        {children}
       </body>
     </html>
   );

@@ -96,5 +96,6 @@ export function mapSupabaseEmailToMessage(
     receivedAt: formatRelativeTime(row.created_at),
     unread,
     body: plainBody,
+    bodyHtml: row.body_html?.trim() || undefined,
   };
 }

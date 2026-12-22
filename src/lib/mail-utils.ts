@@ -12,6 +12,7 @@ export interface EmailMessage {
   preview: string;
   receivedAt: string;
   body: string;
+  bodyHtml?: string;
   unread: boolean;
 }
 

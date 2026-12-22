@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { Code2, FileCode2 } from "lucide-react";
 import { UnifiedSidebarInbox } from "./UnifiedSidebarInbox";
 import { type InboxFilter } from "./TeduhInbox";
 import { TeduhReader } from "./TeduhReader";
@@ -236,7 +238,7 @@ export function TempMailApp() {
             if (prev.some((m) => m.id === incoming.id)) return prev;
             return [incoming, ...prev];
           });
-          notify("Email baru masuk");
+          notify("New packet received");
         }
       )
       .subscribe();
@@ -291,7 +293,7 @@ export function TempMailApp() {
     const ok = await copyText(email);
     if (ok) {
       setCopiedEmail(true);
-      notify("Email disalin");
+      notify("Copied to clipboard");
       if (copiedTimerRef.current) window.clearTimeout(copiedTimerRef.current);
       copiedTimerRef.current = window.setTimeout(() => {
         setCopiedEmail(false);
@@ -302,14 +304,14 @@ export function TempMailApp() {
   const handleCopyOtp = useCallback(
     async (otp: string) => {
       const ok = await copyText(otp);
-      if (ok) notify(`OTP ${otp} disalin`);
+      if (ok) notify(`OTP ${otp} copied`);
     },
     [notify]
   );
 
   const handleRandomize = useCallback(() => {
     const generated = generateRandomEmail(domain);
-    activateEmail(generated.username, generated.domain, "Email baru dibuat");
+    activateEmail(generated.username, generated.domain, "Generated new inbox");
   }, [activateEmail, domain]);
 
   const handleChangeDomain = useCallback(
@@ -322,7 +324,7 @@ export function TempMailApp() {
 
   const handleApplyCustom = useCallback(
     (nextUsername: string, nextDomain: string) => {
-      activateEmail(nextUsername, nextDomain, "Email diperbarui");
+      activateEmail(nextUsername, nextDomain, "Inbox updated");
     },
     [activateEmail]
   );
@@ -331,7 +333,7 @@ export function TempMailApp() {
     (address: string) => {
       const [u, d] = address.split("@");
       if (!u || !d || address === email) return;
-      activateEmail(u, d, `Beralih ke ${u}`);
+      activateEmail(u, d, `Switched to ${u}`);
     },
     [activateEmail, email]
   );
@@ -340,7 +342,7 @@ export function TempMailApp() {
     const currentOnly = [email];
     setHistory(currentOnly);
     saveEmailAndHistory(email, currentOnly);
-    notify("Riwayat dibersihkan", "info");
+    notify("History cleared", "info");
   }, [email, notify, saveEmailAndHistory]);
 
   const handleSelectMessage = useCallback((id: string) => {
@@ -357,7 +359,7 @@ export function TempMailApp() {
         const { error } = await supabase.from("emails").delete().eq("id", id);
         if (error) {
           console.error("Gagal menghapus email:", error.message);
-          notify("Gagal menghapus pesan", "info");
+          notify("Delete failed", "info");
           return;
         }
       }
@@ -370,7 +372,7 @@ export function TempMailApp() {
         }
         return remaining;
       });
-      notify("Pesan dihapus", "info");
+      notify("Message deleted", "info");
     },
     [notify, selectedId]
   );
@@ -383,7 +385,7 @@ export function TempMailApp() {
         .ilike("recipient", email);
       if (error) {
         console.error("Gagal mengosongkan inbox:", error.message);
-        notify("Gagal mengosongkan inbox", "info");
+        notify("Clear failed", "info");
         return;
       }
     }
@@ -391,7 +393,7 @@ export function TempMailApp() {
     setSelectedId(null);
     setMobileModalOpen(false);
     setReaderExpanded(false);
-    notify("Inbox dikosongkan", "info");
+    notify("Inbox cleared", "info");
   }, [email, notify]);
 
   const handleRefresh = useCallback(async () => {
@@ -402,60 +404,122 @@ export function TempMailApp() {
   }, [email, fetchEmails, refreshing]);
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-reader text-foreground lg:h-screen">
-      {/* Unified Panel: Email + Inbox in one single place */}
-      {!readerExpanded && (
-        <div className="flex min-h-0 flex-1 overflow-hidden lg:flex-none">
-          <UnifiedSidebarInbox
-            username={username}
-            domain={domain}
-            email={email}
-            history={history}
-            copied={copiedEmail}
-            ready={ready}
-            messages={filteredMessages}
-            totalCount={messages.length}
-            loadingInbox={loadingInbox}
-            selectedId={selectedId}
-            filter={filter}
-            refreshing={refreshing}
-            onCopy={handleCopyEmail}
-            onRandomize={handleRandomize}
-            onChangeDomain={handleChangeDomain}
-            onApplyCustom={handleApplyCustom}
-            onSelectHistory={handleSelectHistory}
-            onClearHistory={handleClearHistory}
-            onFilterChange={setFilter}
-            onSelectMessage={handleSelectMessage}
-            onRefresh={() => void handleRefresh()}
-            onClearInbox={() => void handleClearInbox()}
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-ide-bg text-ide-fg lg:h-screen">
+      {/* IDE Window / Tab Header Bar */}
+      <header className="flex h-11 shrink-0 items-center justify-between border-b border-ide-border bg-ide-bg px-3.5 sm:px-4">
+        <div className="flex min-w-0 items-center gap-3.5">
+          {/* macOS Window Control Dots */}
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-3 w-3 rounded-full bg-ide-pink" />
+            <span className="h-3 w-3 rounded-full bg-ide-amber" />
+            <span className="h-3 w-3 rounded-full bg-ide-green" />
+          </div>
+
+          {/* Active File Tab */}
+          <div className="flex h-11 items-center gap-2 border-x border-ide-border border-t-2 border-t-ide-purple bg-ide-panel px-3.5 font-mono text-xs">
+            <FileCode2 className="h-3.5 w-3.5 text-ide-cyan" />
+            <span className="font-semibold text-ide-fg">zanka-mail.tsx</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/api-docs"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-purple transition-colors hover:border-ide-purple/50 hover:bg-ide-elevated"
+          >
+            <Code2 className="h-3 w-3" />
+            <span className="hidden sm:inline">api-docs.md</span>
+          </Link>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ide-green">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ide-green opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#9ece6a]" />
+            </span>
+            <span>LIVE</span>
+          </span>
+        </div>
+      </header>
+
+      {/* Main 2-Panel IDE Workspace */}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        {!readerExpanded && (
+          <div className="flex min-h-0 flex-1 overflow-hidden lg:flex-none">
+            <UnifiedSidebarInbox
+              username={username}
+              domain={domain}
+              email={email}
+              history={history}
+              copied={copiedEmail}
+              ready={ready}
+              messages={filteredMessages}
+              totalCount={messages.length}
+              loadingInbox={loadingInbox}
+              selectedId={selectedId}
+              filter={filter}
+              refreshing={refreshing}
+              onCopy={handleCopyEmail}
+              onRandomize={handleRandomize}
+              onChangeDomain={handleChangeDomain}
+              onApplyCustom={handleApplyCustom}
+              onSelectHistory={handleSelectHistory}
+              onClearHistory={handleClearHistory}
+              onFilterChange={setFilter}
+              onSelectMessage={handleSelectMessage}
+              onRefresh={() => void handleRefresh()}
+              onClearInbox={() => void handleClearInbox()}
+              onCopyOtp={handleCopyOtp}
+              onNotify={notify}
+            />
+          </div>
+        )}
+
+        {/* Desktop Right Panel: Email Reader */}
+        <div className="hidden min-h-0 min-w-0 flex-1 overflow-hidden lg:flex">
+          <TeduhReader
+            message={selectedMessage}
+            expanded={readerExpanded}
+            onToggleExpand={() => setReaderExpanded((prev) => !prev)}
+            onDelete={(id) => void handleDeleteMessage(id)}
             onCopyOtp={handleCopyOtp}
-            onNotify={notify}
           />
         </div>
-      )}
-
-      {/* Desktop Right Panel: Email Reader */}
-      <div className="hidden min-h-0 min-w-0 flex-1 overflow-hidden lg:flex">
-        <TeduhReader
-          message={selectedMessage}
-          expanded={readerExpanded}
-          onToggleExpand={() => setReaderExpanded((prev) => !prev)}
-          onDelete={(id) => void handleDeleteMessage(id)}
-          onCopyOtp={handleCopyOtp}
-        />
       </div>
+
+      {/* Bottom IDE Status Bar */}
+      <footer className="flex h-7 shrink-0 items-center justify-between border-t border-ide-border bg-ide-bg px-3.5 font-mono text-[10.5px] text-ide-comment">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-ide-green">
+            <span className="h-1.5 w-1.5 rounded-full bg-ide-green" />
+            <span>LISTENING</span>
+          </span>
+          <span className="hidden truncate sm:inline">
+            supabase: <span className="text-ide-cyan">public.emails</span>
+          </span>
+          <span className="hidden md:inline">
+            <span className="text-ide-purple">rows:</span>{" "}
+            <span className="text-ide-amber">{messages.length}</span>
+          </span>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="hidden sm:inline">
+            domain: <span className="text-ide-cyan">{domain}</span>
+          </span>
+          <span>UTF-8</span>
+        </div>
+      </footer>
 
       {/* Mobile Slide-up Reader Modal */}
       {mobileModalOpen && selectedMessage && (
         <div
-          className="fixed inset-0 z-40 flex flex-col bg-black/30 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col bg-black/50 backdrop-blur-[2px] lg:hidden"
           role="dialog"
           aria-modal="true"
           onClick={() => setMobileModalOpen(false)}
         >
           <div
-            className="animate-slide-up mt-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-3xl border-t border-inbox-border bg-reader shadow-2xl"
+            className="animate-slide-up mt-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-2xl border-t border-ide-border bg-ide-main shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <TeduhReader

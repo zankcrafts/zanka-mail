@@ -1,110 +1,49 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme inline {
-  --color-background: var(--reader);
-  --color-foreground: var(--fg);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-inbox: var(--inbox);
-  --color-inbox-border: var(--inbox-border);
-  --color-reader: var(--reader);
-  --color-surface: var(--reader);
-  --color-surface-elevated: var(--surface-elevated);
-  --color-surface-muted: var(--surface-muted);
-  --color-border-subtle: var(--inbox-border);
-  --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-fg: var(--accent-fg);
-  --color-amber-accent: var(--amber-accent);
-  --color-amber-soft: var(--amber-soft);
-  --color-amber-border: var(--amber-border);
-  --color-coral-accent: var(--coral-accent);
-  --color-text-muted: var(--text-muted);
+  --color-ide-bg: #0f111a;
+  --color-ide-main: #1a1b26;
+  --color-ide-panel: #161822;
+  --color-ide-elevated: #1f2335;
+  --color-ide-border: #292e42;
+  --color-ide-fg: #c0caf5;
+  --color-ide-comment: #6b749e;
+  --color-ide-cyan: #7dcfff;
+  --color-ide-purple: #bb9af7;
+  --color-ide-green: #9ece6a;
+  --color-ide-amber: #e0af68;
+  --color-ide-pink: #f7768e;
   --font-sans: var(--font-plus-jakarta-sans);
   --font-mono: var(--font-jetbrains-mono);
 }
 
 :root {
-  --sidebar: #eef2f6;
-  --sidebar-border: #dce4ec;
-  --inbox: #f7f9fb;
-  --inbox-border: #dce4ec;
-  --reader: #ffffff;
-  --surface-elevated: #ffffff;
-  --surface-muted: #e5ebf2;
-  --fg: #182534;
-  --text-muted: #5c7084;
-  --accent: #2b5b84;
-  --accent-2: #3a72a1;
-  --accent-soft: #e4eef6;
-  --accent-fg: #f8fbfe;
-  --amber-accent: #d97706;
-  --amber-soft: #fef3e1;
-  --amber-border: #f5d29c;
-  --coral-accent: #d97706;
-}
-
-.dark {
-  --sidebar: #0d131a;
-  --sidebar-border: #1e293b;
-  --inbox: #121a24;
-  --inbox-border: #1e293b;
-  --reader: #16202c;
-  --surface-elevated: #1b2736;
-  --surface-muted: #1d2a3a;
-  --fg: #e8f0f7;
-  --text-muted: #8aa0b8;
-  --accent: #60a5fa;
-  --accent-2: #3b82f6;
-  --accent-soft: #1a2d45;
-  --accent-fg: #0b1522;
-  --amber-accent: #fbbf24;
-  --amber-soft: #2e2513;
-  --amber-border: #5f4719;
-  --coral-accent: #fbbf24;
+  color-scheme: dark;
+  --background: #0f111a;
+  --foreground: #c0caf5;
 }
 
 html,
 body {
-  background-color: var(--reader);
-  color: var(--fg);
+  background-color: #0f111a;
+  color: #c0caf5;
   font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
-  transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* Signature Steel Blue email card gradient */
-.teduh-email-card {
-  background: linear-gradient(145deg, #1f4464 0%, #2b5b84 58%, #366f9e 100%);
+/* Subtle Tokyo Night syntax card */
+.ide-email-card {
+  background: linear-gradient(145deg, #161822 0%, #1a1b26 60%, #1f2335 100%);
   box-shadow:
-    0 12px 28px -12px rgba(43, 91, 132, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 12px 28px -14px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(125, 207, 255, 0.14);
 }
 
-.dark .teduh-email-card {
-  background: linear-gradient(145deg, #162a42 0%, #1d3857 56%, #24456b 100%);
-  box-shadow:
-    0 12px 30px -12px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(96, 165, 250, 0.22),
-    inset 0 1px 0 rgba(96, 165, 250, 0.18);
-}
-
-/* Soft amber-sky OTP spotlight banner */
-.teduh-otp-banner {
+/* Subtle OTP banner */
+.ide-otp-banner {
   background: linear-gradient(
-    115deg,
-    rgba(254, 243, 225, 0.94) 0%,
-    rgba(228, 238, 246, 0.92) 100%
-  );
-}
-
-.dark .teduh-otp-banner {
-  background: linear-gradient(
-    115deg,
-    rgba(58, 43, 17, 0.56) 0%,
-    rgba(26, 45, 69, 0.78) 100%
+    110deg,
+    rgba(158, 206, 106, 0.12) 0%,
+    rgba(125, 207, 255, 0.08) 100%
   );
 }
 
@@ -112,7 +51,7 @@ body {
 @keyframes wave {
   0%, 100% {
     transform: scaleY(0.35);
-    opacity: 0.65;
+    opacity: 0.6;
   }
   50% {
     transform: scaleY(1);
@@ -178,10 +117,10 @@ body {
   animation: slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Soft subtle scrollbars */
+/* IDE-style crisp scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -189,10 +128,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text-muted) 26%, transparent);
+  background: #292e42;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  background: #3b4261;
 }

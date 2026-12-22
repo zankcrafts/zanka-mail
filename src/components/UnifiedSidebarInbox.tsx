@@ -7,28 +7,23 @@ import {
   type ClipboardEvent,
   type FormEvent,
 } from "react";
-import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Check,
   ChevronDown,
   Clock,
-  Code2,
   Copy,
   Globe,
   Lock,
-  MailOpen,
-  Moon,
   Pencil,
   QrCode,
   RefreshCw,
   Shuffle,
-  Sun,
+  Terminal,
   Trash2,
   X,
 } from "lucide-react";
-import { useTheme } from "./ThemeProvider";
-import { getAvatarTone, getInitials, type InboxFilter } from "./TeduhInbox";
+import { getInitials, type InboxFilter } from "./TeduhInbox";
 import {
   AVAILABLE_DOMAINS,
   extractOtp,
@@ -65,31 +60,24 @@ interface UnifiedSidebarInboxProps {
 }
 
 const FILTERS: { id: InboxFilter; label: string }[] = [
-  { id: "all", label: "Semua" },
-  { id: "otp", label: "OTP" },
-  { id: "recent", label: "Terbaru" },
+  { id: "all", label: "all" },
+  { id: "otp", label: "otp" },
+  { id: "recent", label: "latest" },
 ];
 
-function BrandLogo() {
-  return (
-    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2b5b84] to-[#1a3a57] text-white shadow-[0_4px_12px_-3px_rgba(43,91,132,0.55)] ring-1 ring-white/15 dark:from-[#60a5fa] dark:to-[#2563eb] dark:text-[#081321] dark:shadow-[0_4px_14px_-3px_rgba(96,165,250,0.45)]">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="h-4.5 w-4.5"
-        aria-hidden="true"
-      >
-        <path
-          d="M6.25 7H17.75L7.5 17H17.75"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="17.75" cy="7" r="1.4" fill="currentColor" opacity="0.6" />
-      </svg>
-    </span>
-  );
+const IDE_AVATAR_TONES = [
+  "bg-ide-purple/18 text-ide-purple ring-1 ring-ide-purple/30",
+  "bg-ide-cyan/15 text-ide-cyan ring-1 ring-ide-cyan/30",
+  "bg-ide-amber/15 text-ide-amber ring-1 ring-ide-amber/30",
+  "bg-ide-green/15 text-ide-green ring-1 ring-ide-green/30",
+];
+
+function getIdeAvatarTone(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return IDE_AVATAR_TONES[Math.abs(hash) % IDE_AVATAR_TONES.length];
 }
 
 export function UnifiedSidebarInbox({
@@ -118,7 +106,6 @@ export function UnifiedSidebarInbox({
   onCopyOtp,
   onNotify,
 }: UnifiedSidebarInboxProps) {
-  const { theme, toggleTheme } = useTheme();
   const [showCustom, setShowCustom] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showQr, setShowQr] = useState(false);
@@ -191,7 +178,7 @@ export function UnifiedSidebarInbox({
     event.preventDefault();
     const cleaned = sanitizeUsername(customInput);
     if (cleaned.length < 3) {
-      onNotify("Minimal 3 karakter", "info");
+      onNotify("Min. 3 karakter", "info");
       return;
     }
     onApplyCustom(cleaned, customDomain);
@@ -212,99 +199,62 @@ export function UnifiedSidebarInbox({
   };
 
   return (
-    <aside className="flex h-full w-full flex-col bg-sidebar lg:w-[400px] lg:shrink-0 lg:border-r lg:border-sidebar-border">
-      {/* Top Bar: ZANKA MAIL + Live + API Docs + Theme */}
-      <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-85"
-        >
-          <BrandLogo />
-          <span className="flex items-center gap-1.5">
-            <span className="text-[17px] font-extrabold uppercase tracking-[0.06em] text-foreground">
-              Zanka
-            </span>
-            <span className="rounded-md border border-accent/25 bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
-              Mail
-            </span>
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-red-600 dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-400">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75 dark:bg-red-400" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)] dark:bg-red-400" />
-            </span>
-            <span>Live</span>
-          </span>
-
-          <Link
-            href="/api-docs"
-            title="API Docs"
-            aria-label="API Docs"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-sidebar-border bg-reader/80 text-accent transition-colors hover:bg-reader"
-          >
-            <Code2 className="h-3.5 w-3.5" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title={theme === "light" ? "Dark Mode" : "Light Mode"}
-            aria-label={theme === "light" ? "Dark Mode" : "Light Mode"}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-sidebar-border bg-reader/80 text-accent transition-colors hover:bg-reader"
-          >
-            {theme === "light" ? (
-              <Moon className="h-3.5 w-3.5" strokeWidth={1.9} />
-            ) : (
-              <Sun className="h-3.5 w-3.5" strokeWidth={1.9} />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Email Generator Section (Always visible right above Inbox) */}
-      <div className="shrink-0 px-3.5 pb-3.5">
+    <aside className="flex h-full w-full flex-col bg-ide-panel lg:w-[410px] lg:shrink-0 lg:border-r lg:border-ide-border">
+      {/* Active Email Block (Syntax-highlighted IDE Card) */}
+      <div className="shrink-0 border-b border-ide-border p-3.5">
         <div ref={qrRef} className="relative">
-          <div className="teduh-email-card rounded-2xl p-3.5 text-white">
-            {/* Full-width single-line email */}
-            <div className="min-w-0">
+          <div className="ide-email-card rounded-xl border border-ide-border p-3.5">
+            {/* Syntax Header */}
+            <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+              <span>
+                <span className="text-ide-purple">const</span>{" "}
+                <span className="text-ide-fg">inbox</span>{" "}
+                <span className="text-ide-comment">=</span>
+              </span>
+              <span className="text-[10.5px] text-ide-comment">
+                {`// active`}
+              </span>
+            </div>
+
+            {/* Full-width single-line Cyan email */}
+            <div className="mt-1.5 min-w-0">
               {ready ? (
-                <p
+                <button
+                  type="button"
+                  onClick={onCopy}
                   title={email}
-                  className="truncate font-mono text-[14px] font-medium leading-snug tracking-tight text-white"
+                  className="block w-full cursor-pointer truncate text-left font-mono text-[14px] font-semibold tracking-tight text-ide-cyan transition-opacity hover:opacity-85"
                 >
-                  {username}
-                  <span className="text-sky-200/95">@{domain}</span>
-                </p>
+                  &ldquo;{username}
+                  <span className="text-ide-purple">@{domain}</span>&rdquo;
+                </button>
               ) : (
-                <div className="h-5 w-52 animate-pulse rounded bg-white/20" />
+                <div className="h-5 w-52 animate-pulse rounded bg-ide-elevated" />
               )}
             </div>
 
             {/* Domain Dropdown + QR + Copy */}
             <div className="mt-3 flex items-center gap-1.5">
               <div className="relative min-w-0 flex-1">
-                <Globe className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-sky-200/95" />
+                <Globe className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-ide-cyan" />
                 <select
                   value={domain}
                   disabled={!ready}
                   aria-label="Pilih domain"
                   onChange={(e) => onChangeDomain(e.target.value)}
-                  className="h-8 w-full cursor-pointer appearance-none rounded-full border border-white/18 bg-white/12 pl-8 pr-7 font-mono text-[11.5px] font-medium text-white transition-colors hover:bg-white/18 focus:border-white/35 focus:outline-none disabled:opacity-50"
+                  className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-ide-border bg-ide-bg pl-8 pr-7 font-mono text-[11.5px] font-medium text-ide-fg transition-colors hover:border-ide-cyan/50 focus:border-ide-cyan focus:outline-none disabled:opacity-50"
                 >
                   {AVAILABLE_DOMAINS.map((d) => (
                     <option
                       key={d}
                       value={d}
-                      className="bg-[#1f4464] text-white"
+                      className="bg-ide-panel text-ide-fg"
                     >
                       @{d}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-sky-200/95" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-ide-comment" />
               </div>
 
               <button
@@ -313,7 +263,7 @@ export function UnifiedSidebarInbox({
                 disabled={!ready}
                 title="QR Code"
                 aria-label="QR Code"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-white/12 text-white/95 transition-colors hover:bg-white/22 disabled:opacity-50"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-ide-border bg-ide-bg text-ide-purple transition-colors hover:border-ide-purple/50 hover:bg-ide-elevated disabled:opacity-50"
               >
                 <QrCode className="h-3.5 w-3.5" />
               </button>
@@ -324,12 +274,18 @@ export function UnifiedSidebarInbox({
                 disabled={!ready}
                 title="Salin Email"
                 aria-label="Salin Email"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-white/18 text-white transition-colors hover:bg-white/28 disabled:opacity-50"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ide-green/40 bg-ide-green/15 px-2.5 font-mono text-[11px] font-semibold text-ide-green transition-colors hover:bg-ide-green/25 disabled:opacity-50"
               >
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 text-sky-200" />
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>OK</span>
+                  </>
                 ) : (
-                  <Copy className="h-3.5 w-3.5" />
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy</span>
+                  </>
                 )}
               </button>
             </div>
@@ -337,47 +293,47 @@ export function UnifiedSidebarInbox({
 
           {/* Mini QR Code Popover */}
           {showQr && (
-            <div className="animate-modal-in absolute left-0 right-0 top-[calc(100%+8px)] z-30 rounded-2xl border border-sidebar-border bg-reader p-4 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.28)]">
+            <div className="animate-modal-in absolute left-0 right-0 top-[calc(100%+8px)] z-30 rounded-xl border border-ide-border bg-ide-elevated p-4 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.75)]">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground">
-                  QR Email
+                <span className="font-mono text-xs font-semibold text-ide-purple">
+                  qr.encode(email)
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowQr(false)}
                   aria-label="Tutup QR"
-                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-text-muted hover:bg-surface-muted hover:text-foreground"
+                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-ide-comment hover:bg-ide-bg hover:text-ide-pink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="flex justify-center rounded-xl border border-[#DCE4EC] bg-white p-3">
+              <div className="flex justify-center rounded-lg border border-ide-border bg-white p-3">
                 <QRCodeSVG
                   value={`mailto:${email}`}
                   size={152}
                   level="M"
-                  fgColor="#2B5B84"
+                  fgColor="#1a1b26"
                   bgColor="#FFFFFF"
                 />
               </div>
-              <p className="mt-2.5 truncate text-center font-mono text-[10.5px] text-text-muted">
+              <p className="mt-2.5 truncate text-center font-mono text-[10.5px] text-ide-cyan">
                 {email}
               </p>
             </div>
           )}
         </div>
 
-        {/* Compact Action Row */}
-        <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+        {/* Compact IDE Command Pills */}
+        <div className="mt-2.5 grid grid-cols-3 gap-1.5 font-mono">
           <button
             type="button"
             onClick={onRandomize}
             disabled={!ready}
-            title="Acak"
-            className="inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-sidebar-border bg-reader text-xs font-medium text-accent transition-colors hover:bg-accent-soft disabled:opacity-50"
+            title="Generate random email"
+            className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ide-border bg-ide-bg text-[11px] font-medium text-ide-purple transition-colors hover:border-ide-purple/45 hover:bg-ide-elevated disabled:opacity-50"
           >
-            <Shuffle className="h-3.5 w-3.5" strokeWidth={1.9} />
-            <span>Acak</span>
+            <Shuffle className="h-3 w-3" />
+            <span>random()</span>
           </button>
 
           <button
@@ -385,15 +341,15 @@ export function UnifiedSidebarInbox({
             onClick={toggleCustom}
             disabled={!ready}
             aria-expanded={showCustom}
-            title="Custom username"
-            className={`inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-colors disabled:opacity-50 ${
+            title="Custom username (smart paste)"
+            className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-colors disabled:opacity-50 ${
               showCustom
-                ? "border-accent/40 bg-accent text-accent-fg"
-                : "border-sidebar-border bg-reader text-accent hover:bg-accent-soft"
+                ? "border-ide-cyan/50 bg-ide-cyan/15 text-ide-cyan"
+                : "border-ide-border bg-ide-bg text-ide-cyan transition-colors hover:border-ide-cyan/45 hover:bg-ide-elevated"
             }`}
           >
-            <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
-            <span>Custom</span>
+            <Pencil className="h-3 w-3" />
+            <span>custom()</span>
           </button>
 
           <button
@@ -401,21 +357,15 @@ export function UnifiedSidebarInbox({
             onClick={toggleHistory}
             aria-expanded={showHistory}
             title="Riwayat sesi"
-            className={`inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-colors ${
+            className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
               showHistory
-                ? "border-accent/40 bg-accent text-accent-fg"
-                : "border-sidebar-border bg-reader text-accent hover:bg-accent-soft"
+                ? "border-ide-amber/50 bg-ide-amber/15 text-ide-amber"
+                : "border-ide-border bg-ide-bg text-ide-amber hover:border-ide-amber/45 hover:bg-ide-elevated"
             }`}
           >
-            <Clock className="h-3.5 w-3.5" strokeWidth={1.9} />
-            <span>Riwayat</span>
-            <span
-              className={`rounded-full px-1.5 font-mono text-[10px] font-semibold leading-4 ${
-                showHistory
-                  ? "bg-white/20 text-accent-fg"
-                  : "bg-accent-soft text-accent"
-              }`}
-            >
+            <Clock className="h-3 w-3" />
+            <span>history</span>
+            <span className="rounded bg-ide-elevated px-1 text-[10px] text-ide-fg">
               {history.length}
             </span>
           </button>
@@ -425,7 +375,7 @@ export function UnifiedSidebarInbox({
         {showCustom && (
           <form
             onSubmit={handleSubmit}
-            className="mt-2.5 space-y-2 rounded-2xl border border-sidebar-border bg-reader p-2.5"
+            className="mt-2.5 space-y-2 rounded-xl border border-ide-cyan/30 bg-ide-bg p-2.5"
           >
             <div className="flex items-center gap-1.5">
               <input
@@ -435,13 +385,13 @@ export function UnifiedSidebarInbox({
                 onPaste={handleSmartPaste}
                 placeholder="username / paste email"
                 autoFocus
-                className="h-8 min-w-0 flex-1 rounded-xl border border-sidebar-border bg-inbox px-2.5 font-mono text-[11.5px] text-foreground placeholder:font-sans placeholder:text-text-muted/75 focus:border-accent focus:outline-none"
+                className="h-8 min-w-0 flex-1 rounded-lg border border-ide-border bg-ide-panel px-2.5 font-mono text-[11.5px] text-ide-cyan placeholder:text-ide-comment focus:border-ide-cyan focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowCustom(false)}
                 aria-label="Tutup"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-text-muted hover:bg-surface-muted hover:text-foreground"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ide-comment hover:bg-ide-elevated hover:text-ide-pink"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -451,7 +401,7 @@ export function UnifiedSidebarInbox({
                 value={customDomain}
                 onChange={(e) => setCustomDomain(e.target.value)}
                 aria-label="Domain custom"
-                className="h-8 min-w-0 flex-1 cursor-pointer rounded-xl border border-sidebar-border bg-inbox px-2 font-mono text-[11px] text-foreground focus:border-accent focus:outline-none"
+                className="h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-ide-border bg-ide-panel px-2 font-mono text-[11px] text-ide-fg focus:border-ide-cyan focus:outline-none"
               >
                 {AVAILABLE_DOMAINS.map((d) => (
                   <option key={d} value={d}>
@@ -461,9 +411,9 @@ export function UnifiedSidebarInbox({
               </select>
               <button
                 type="submit"
-                className="h-8 cursor-pointer rounded-xl bg-accent px-3 text-xs font-semibold text-accent-fg transition-opacity hover:opacity-90"
+                className="h-8 cursor-pointer rounded-lg bg-ide-purple px-3 font-mono text-[11px] font-semibold text-ide-bg transition-opacity hover:opacity-90"
               >
-                Pakai
+                Apply
               </button>
             </div>
           </form>
@@ -471,19 +421,19 @@ export function UnifiedSidebarInbox({
 
         {/* Collapsible Session History */}
         {showHistory && (
-          <div className="mt-2.5 rounded-2xl border border-sidebar-border bg-reader p-2.5">
+          <div className="mt-2.5 rounded-xl border border-ide-border bg-ide-bg p-2.5">
             <div className="mb-1.5 flex items-center justify-between px-1">
-              <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-text-muted">
-                Riwayat Sesi
+              <span className="font-mono text-[10.5px] font-semibold text-ide-amber">
+                {`// session_history`}
               </span>
               {history.length > 1 && (
                 <button
                   type="button"
                   onClick={onClearHistory}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium text-text-muted hover:bg-surface-muted hover:text-foreground"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10.5px] text-ide-pink hover:bg-ide-pink/15"
                 >
                   <Trash2 className="h-2.5 w-2.5" />
-                  <span>Clear</span>
+                  <span>clear</span>
                 </button>
               )}
             </div>
@@ -498,17 +448,12 @@ export function UnifiedSidebarInbox({
                         onSelectHistory(item);
                         setShowHistory(false);
                       }}
-                      className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-left font-mono text-[11.5px] transition-colors ${
+                      className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left font-mono text-[11.5px] transition-colors ${
                         isActive
-                          ? "bg-accent-soft font-semibold text-accent"
-                          : "text-text-muted hover:bg-surface-muted hover:text-foreground"
+                          ? "border-l-2 border-ide-cyan bg-ide-elevated font-semibold text-ide-cyan"
+                          : "text-ide-comment hover:bg-ide-panel hover:text-ide-fg"
                       }`}
                     >
-                      <span
-                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                          isActive ? "bg-accent" : "bg-text-muted/35"
-                        }`}
-                      />
                       <span className="min-w-0 flex-1 truncate">{item}</span>
                     </button>
                   </li>
@@ -519,16 +464,16 @@ export function UnifiedSidebarInbox({
         )}
       </div>
 
-      {/* Unified Inbox Section */}
-      <div className="flex min-h-0 flex-1 flex-col border-t border-sidebar-border bg-inbox">
-        {/* Inbox Header + Filters */}
-        <div className="shrink-0 border-b border-inbox-border px-4 py-3">
+      {/* Unified IDE Inbox Log Section */}
+      <div className="flex min-h-0 flex-1 flex-col bg-ide-bg/50">
+        {/* Inbox Header */}
+        <div className="shrink-0 border-b border-ide-border px-3.5 py-2.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-bold tracking-tight text-foreground">
-                Kotak Masuk
-              </h2>
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-accent">
+            <div className="flex items-center gap-2 font-mono text-xs">
+              <Terminal className="h-3.5 w-3.5 text-ide-purple" />
+              <span className="font-semibold text-ide-green">GET</span>
+              <span className="text-ide-fg">/emails</span>
+              <span className="rounded bg-ide-elevated px-1.5 py-0.5 text-[10.5px] font-semibold text-ide-purple">
                 {totalCount}
               </span>
             </div>
@@ -538,9 +483,9 @@ export function UnifiedSidebarInbox({
                 <button
                   type="button"
                   onClick={onClearInbox}
-                  title="Kosongkan"
-                  aria-label="Kosongkan"
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+                  title="Clear inbox"
+                  aria-label="Clear inbox"
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-ide-pink/80 transition-colors hover:bg-ide-pink/15 hover:text-ide-pink"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -551,18 +496,17 @@ export function UnifiedSidebarInbox({
                 disabled={refreshing}
                 title="Refresh"
                 aria-label="Refresh"
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-inbox-border bg-reader text-accent transition-colors hover:bg-accent-soft disabled:opacity-60"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-ide-border bg-ide-panel text-ide-cyan transition-colors hover:border-ide-cyan/50 hover:bg-ide-elevated disabled:opacity-60"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                  strokeWidth={2}
                 />
               </button>
             </div>
           </div>
 
           <div className="mt-2.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 font-mono">
               {FILTERS.map((item) => {
                 const active = filter === item.id;
                 return (
@@ -570,10 +514,10 @@ export function UnifiedSidebarInbox({
                     key={item.id}
                     type="button"
                     onClick={() => onFilterChange(item.id)}
-                    className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                    className={`cursor-pointer rounded-md px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
                       active
-                        ? "bg-accent text-accent-fg shadow-sm"
-                        : "bg-reader/80 text-text-muted hover:bg-accent-soft hover:text-accent"
+                        ? "bg-ide-purple/20 text-ide-purple ring-1 ring-ide-purple/40"
+                        : "text-ide-comment hover:bg-ide-elevated hover:text-ide-fg"
                     }`}
                   >
                     {item.label}
@@ -583,63 +527,57 @@ export function UnifiedSidebarInbox({
             </div>
 
             <span
-              className="inline-flex items-center gap-1.5 text-[10px] font-medium text-text-muted"
-              title="Sinkronisasi Realtime"
+              className="inline-flex items-center gap-1.5 font-mono text-[10px] text-ide-green"
+              title="Supabase Realtime INSERT"
             >
               <span
                 className="inline-flex h-2.5 items-center gap-[2px]"
                 aria-hidden="true"
               >
-                <span className="animate-wave-1 h-full w-[1.5px] rounded-full bg-accent" />
-                <span className="animate-wave-2 h-full w-[1.5px] rounded-full bg-accent" />
-                <span className="animate-wave-3 h-full w-[1.5px] rounded-full bg-accent" />
-                <span className="animate-wave-4 h-full w-[1.5px] rounded-full bg-accent" />
+                <span className="animate-wave-1 h-full w-[1.5px] rounded-full bg-ide-green" />
+                <span className="animate-wave-2 h-full w-[1.5px] rounded-full bg-ide-green" />
+                <span className="animate-wave-3 h-full w-[1.5px] rounded-full bg-ide-green" />
+                <span className="animate-wave-4 h-full w-[1.5px] rounded-full bg-ide-green" />
               </span>
-              <span>Realtime</span>
+              <span>realtime</span>
             </span>
           </div>
         </div>
 
-        {/* Scrollable Inbox List */}
+        {/* Scrollable Log List */}
         <div className="flex-1 overflow-y-auto">
           {loadingInbox ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6 py-10 text-center">
-              <RefreshCw className="h-5 w-5 animate-spin text-accent/70" />
-              <p className="text-xs font-medium text-text-muted">
-                Memuat kotak masuk...
+            <div className="flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono">
+              <RefreshCw className="h-4 w-4 animate-spin text-ide-purple" />
+              <p className="text-xs text-ide-comment">
+                {`// Fetching packets from Supabase...`}
               </p>
             </div>
           ) : totalCount === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6 py-10 text-center">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent/75">
-                <MailOpen className="h-5 w-5" strokeWidth={1.6} />
-              </span>
-              <p className="text-sm font-semibold text-foreground">
-                Belum ada email masuk
-              </p>
-              <p className="max-w-[220px] text-xs leading-relaxed text-text-muted">
-                Email baru yang dikirim ke alamat ini akan tampil otomatis.
+            <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center font-mono">
+              <p className="max-w-[260px] text-xs leading-relaxed text-ide-comment">
+                {`// 0 emails received. Waiting for incoming packets...`}
               </p>
             </div>
           ) : messages.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center">
-              <p className="text-xs font-medium text-text-muted">
-                Tidak ada pesan di filter ini
+            <div className="flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono">
+              <p className="text-xs text-ide-comment">
+                {`// 0 matches for filter "${filter}"`}
               </p>
               <button
                 type="button"
                 onClick={() => onFilterChange("all")}
-                className="cursor-pointer rounded-full border border-inbox-border bg-reader px-3 py-1 text-xs font-medium text-accent hover:bg-accent-soft"
+                className="cursor-pointer rounded-md border border-ide-border bg-ide-panel px-2.5 py-1 text-[11px] text-ide-cyan hover:border-ide-cyan/50"
               >
-                Tampilkan Semua
+                reset_filter()
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-inbox-border">
+            <ul className="divide-y divide-ide-border/80">
               {messages.map((msg) => {
                 const otp = extractOtp(`${msg.subject}\n${msg.body}`);
                 const isSelected = msg.id === selectedId;
-                const avatarTone = getAvatarTone(msg.fromName);
+                const avatarTone = getIdeAvatarTone(msg.fromName);
 
                 return (
                   <li key={msg.id}>
@@ -653,24 +591,24 @@ export function UnifiedSidebarInbox({
                           onSelectMessage(msg.id);
                         }
                       }}
-                      className={`relative flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors ${
+                      className={`relative flex cursor-pointer items-start gap-3 border-l-2 px-3.5 py-3 transition-colors ${
                         isSelected
-                          ? "bg-accent-soft/75"
-                          : "hover:bg-accent-soft/35"
+                          ? "border-l-ide-purple bg-ide-elevated/85"
+                          : "border-l-transparent hover:bg-ide-panel"
                       }`}
                     >
-                      {/* Unread Glow Dot */}
+                      {/* Green Unread Dot */}
                       <span
-                        className={`mt-3.5 h-2 w-2 shrink-0 rounded-full transition-opacity ${
+                        className={`mt-3.5 h-2 w-2 shrink-0 rounded-full ${
                           msg.unread
-                            ? "bg-accent shadow-[0_0_8px_currentColor]"
+                            ? "bg-ide-green shadow-[0_0_8px_#9ece6a]"
                             : "bg-transparent"
                         }`}
                       />
 
-                      {/* Pastel Initial Avatar */}
+                      {/* Syntax Initial Avatar */}
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${avatarTone}`}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold ${avatarTone}`}
                       >
                         {getInitials(msg.fromName)}
                       </span>
@@ -678,20 +616,26 @@ export function UnifiedSidebarInbox({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
                           <span
-                            className={`truncate text-[13px] ${
+                            className={`truncate font-mono text-[12px] ${
                               msg.unread
-                                ? "font-bold text-foreground"
-                                : "font-semibold text-foreground/90"
+                                ? "font-bold text-ide-amber"
+                                : "font-medium text-ide-amber/85"
                             }`}
                           >
                             {msg.fromName}
                           </span>
-                          <span className="shrink-0 text-[11px] font-medium text-text-muted">
+                          <span className="shrink-0 font-mono text-[10.5px] text-ide-amber/70">
                             {msg.receivedAt}
                           </span>
                         </div>
 
-                        <p className="mt-0.5 truncate text-[12.5px] text-text-muted">
+                        <p
+                          className={`mt-0.5 truncate text-[12.5px] ${
+                            isSelected
+                              ? "font-medium text-ide-fg"
+                              : "text-ide-fg/85"
+                          }`}
+                        >
                           {msg.subject}
                         </p>
 
@@ -700,8 +644,8 @@ export function UnifiedSidebarInbox({
                             <button
                               type="button"
                               onClick={(e) => handleOtpClick(otp, msg.id, e)}
-                              title="Salin OTP"
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-border bg-amber-soft px-2.5 py-0.5 text-[11px] font-semibold text-amber-accent transition-transform hover:scale-[1.02] active:scale-95"
+                              title="Click to copy OTP"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-ide-green/40 bg-ide-green/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-ide-green transition-colors hover:bg-ide-green/22"
                             >
                               {copiedOtpId === msg.id ? (
                                 <Check className="h-3 w-3" />
@@ -709,9 +653,7 @@ export function UnifiedSidebarInbox({
                                 <Lock className="h-3 w-3" />
                               )}
                               <span>OTP:</span>
-                              <span className="font-mono tracking-wider">
-                                {otp}
-                              </span>
+                              <span className="tracking-wider">{otp}</span>
                             </button>
                           </div>
                         )}
