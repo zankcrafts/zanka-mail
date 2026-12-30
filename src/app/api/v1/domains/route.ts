@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
-import { AVAILABLE_DOMAINS } from "@/lib/mail-utils";
+import { getActiveEmailDomains } from "@/lib/cloudflare-domains";
 import { authenticateApiRequest } from "@/lib/server-supabase";
 
 export async function GET(request: Request) {
   const auth = await authenticateApiRequest(request);
   if (!auth.ok) return auth.response;
 
+  const domains = await getActiveEmailDomains();
+
   return NextResponse.json({
     status: "ok",
-    domains: [...AVAILABLE_DOMAINS],
+    domains,
   });
 }

@@ -51,6 +51,8 @@ async function copyText(text: string): Promise<boolean> {
 
 export function TempMailApp() {
   const [ready, setReady] = useState(false);
+  const [domains, setDomains] = useState<string[]>([...AVAILABLE_DOMAINS]);
+  const [loadingDomains, setLoadingDomains] = useState(true);
   const [username, setUsername] = useState("zanka");
   const [domain, setDomain] = useState<string>(AVAILABLE_DOMAINS[0]);
   const [history, setHistory] = useState<string[]>([]);
@@ -136,59 +138,88 @@ export function TempMailApp() {
     [notify]
   );
 
-  // Initialize active email & history from localStorage
+  // Initialize active email & history from localStorage + fetch dynamic domains from /api/domains
   useEffect(() => {
-    let initialUsername = "";
-    let initialDomain: string = AVAILABLE_DOMAINS[0];
-    let savedHistory: string[] = [];
+    let active = true;
 
-    try {
-      const storedEmail = window.localStorage.getItem(STORAGE_EMAIL_KEY);
-      const rawHistory = window.localStorage.getItem(STORAGE_HISTORY_KEY);
+    const init = async () => {
+      let availableDomains: string[] = [...AVAILABLE_DOMAINS];
 
-      if (rawHistory) {
-        const parsed = JSON.parse(rawHistory);
-        if (Array.isArray(parsed)) {
-          savedHistory = parsed.filter(
-            (item): item is string =>
-              typeof item === "string" && item.includes("@")
-          );
+      try {
+        const res = await fetch("/api/domains");
+        if (res.ok) {
+          const json = (await res.json()) as { domains?: unknown };
+          if (Array.isArray(json.domains)) {
+            const parsed = json.domains
+              .filter((d): d is string => typeof d === "string" && d.trim().length > 0)
+              .map((d) => d.trim().toLowerCase());
+            if (parsed.length > 0) {
+              availableDomains = parsed;
+            }
+          }
         }
+      } catch {
+        // Keep fallback domains silently if fetch fails
       }
 
-      if (storedEmail && storedEmail.includes("@")) {
-        const [u, d] = storedEmail.split("@");
-        if (
-          u &&
-          d &&
-          (AVAILABLE_DOMAINS as readonly string[]).includes(d)
-        ) {
-          initialUsername = u;
-          initialDomain = d;
+      if (!active) return;
+
+      let initialUsername = "";
+      let initialDomain: string = availableDomains[0];
+      let savedHistory: string[] = [];
+
+      try {
+        const storedEmail = window.localStorage.getItem(STORAGE_EMAIL_KEY);
+        const rawHistory = window.localStorage.getItem(STORAGE_HISTORY_KEY);
+
+        if (rawHistory) {
+          const parsed = JSON.parse(rawHistory);
+          if (Array.isArray(parsed)) {
+            savedHistory = parsed.filter(
+              (item): item is string =>
+                typeof item === "string" && item.includes("@")
+            );
+          }
         }
+
+        if (storedEmail && storedEmail.includes("@")) {
+          const [u, d] = storedEmail.split("@");
+          const lowerDomain = d?.toLowerCase();
+          if (u && lowerDomain && availableDomains.includes(lowerDomain)) {
+            initialUsername = u;
+            initialDomain = lowerDomain;
+          }
+        }
+      } catch {
+        // Ignore storage errors
       }
-    } catch {
-      // Ignore storage errors
-    }
 
-    if (!initialUsername) {
-      const generated = generateRandomEmail(AVAILABLE_DOMAINS[0]);
-      initialUsername = generated.username;
-      initialDomain = generated.domain;
-    }
+      if (!initialUsername) {
+        const generated = generateRandomEmail(
+          availableDomains[0],
+          availableDomains
+        );
+        initialUsername = generated.username;
+        initialDomain = generated.domain;
+      }
 
-    const activeAddress = `${initialUsername}@${initialDomain}`;
-    const mergedHistory = pushHistory(activeAddress, savedHistory);
-    saveEmailAndHistory(activeAddress, mergedHistory);
+      const activeAddress = `${initialUsername}@${initialDomain}`;
+      const mergedHistory = pushHistory(activeAddress, savedHistory);
+      saveEmailAndHistory(activeAddress, mergedHistory);
 
-    const frameId = window.requestAnimationFrame(() => {
+      setDomains(availableDomains);
+      setLoadingDomains(false);
       setUsername(initialUsername);
       setDomain(initialDomain);
       setHistory(mergedHistory);
       setReady(true);
-    });
+    };
 
-    return () => window.cancelAnimationFrame(frameId);
+    void init();
+
+    return () => {
+      active = false;
+    };
   }, [pushHistory, saveEmailAndHistory]);
 
   // Fetch emails from Supabase & subscribe to Realtime INSERT for active email
@@ -311,9 +342,9 @@ export function TempMailApp() {
   );
 
   const handleRandomize = useCallback(() => {
-    const generated = generateRandomEmail(domain);
+    const generated = generateRandomEmail(domain, domains);
     activateEmail(generated.username, generated.domain, "Generated new inbox");
-  }, [activateEmail, domain]);
+  }, [activateEmail, domain, domains]);
 
   const handleChangeDomain = useCallback(
     (nextDomain: string) => {
@@ -460,6 +491,8 @@ export function TempMailApp() {
             <UnifiedSidebarInbox
               username={username}
               domain={domain}
+              domains={domains}
+              loadingDomains={loadingDomains}
               email={email}
               history={history}
               copied={copiedEmail}

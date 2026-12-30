@@ -53,15 +53,19 @@ export function generateRandomUsername(): string {
   return `${adj}.${noun}${num}`;
 }
 
-export function generateRandomEmail(domain?: string): {
+export function generateRandomEmail(
+  domain?: string,
+  allowedDomains: readonly string[] = AVAILABLE_DOMAINS
+): {
   username: string;
   domain: string;
   address: string;
 } {
+  const pool = allowedDomains.length > 0 ? allowedDomains : AVAILABLE_DOMAINS;
   const chosenDomain =
-    domain && (AVAILABLE_DOMAINS as readonly string[]).includes(domain)
+    domain && pool.includes(domain)
       ? domain
-      : AVAILABLE_DOMAINS[Math.floor(Math.random() * AVAILABLE_DOMAINS.length)];
+      : pool[Math.floor(Math.random() * pool.length)];
   const username = generateRandomUsername();
   return {
     username,
@@ -84,7 +88,8 @@ export function sanitizeUsername(raw: string): string {
  */
 export function parseEmailInput(
   raw: string,
-  currentDomain: string
+  currentDomain: string,
+  allowedDomains: readonly string[] = AVAILABLE_DOMAINS
 ): {
   username: string;
   domain: string;
@@ -106,7 +111,7 @@ export function parseEmailInput(
   const domainPart = rest.join("@").trim().toLowerCase();
   const username = sanitizeUsername(localPart);
 
-  const exactMatch = AVAILABLE_DOMAINS.find(
+  const exactMatch = allowedDomains.find(
     (d) => d.toLowerCase() === domainPart
   );
 

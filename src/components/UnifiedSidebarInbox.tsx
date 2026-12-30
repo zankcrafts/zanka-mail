@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 import { getInitials, type InboxFilter } from "./TeduhInbox";
 import {
-  AVAILABLE_DOMAINS,
   extractOtp,
   parseEmailInput,
   sanitizeUsername,
@@ -35,6 +34,8 @@ import {
 interface UnifiedSidebarInboxProps {
   username: string;
   domain: string;
+  domains: string[];
+  loadingDomains: boolean;
   email: string;
   history: string[];
   copied: boolean;
@@ -83,6 +84,8 @@ function getIdeAvatarTone(name: string): string {
 export function UnifiedSidebarInbox({
   username,
   domain,
+  domains,
+  loadingDomains,
   email,
   history,
   copied,
@@ -153,7 +156,7 @@ export function UnifiedSidebarInbox({
     if (!pasted.includes("@")) return;
 
     event.preventDefault();
-    const parsed = parseEmailInput(pasted, customDomain);
+    const parsed = parseEmailInput(pasted, customDomain, domains);
     setCustomInput(parsed.username);
 
     if (parsed.matchedDomain) {
@@ -164,7 +167,7 @@ export function UnifiedSidebarInbox({
 
   const handleCustomChange = (value: string) => {
     if (value.includes("@")) {
-      const parsed = parseEmailInput(value, customDomain);
+      const parsed = parseEmailInput(value, customDomain, domains);
       setCustomInput(parsed.username);
       if (parsed.matchedDomain) {
         setCustomDomain(parsed.domain);
@@ -240,20 +243,26 @@ export function UnifiedSidebarInbox({
                 <Globe className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-ide-cyan" />
                 <select
                   value={domain}
-                  disabled={!ready}
+                  disabled={!ready || loadingDomains}
                   aria-label="Pilih domain"
                   onChange={(e) => onChangeDomain(e.target.value)}
-                  className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-ide-border bg-ide-bg pl-8 pr-7 font-mono text-[11.5px] font-medium text-ide-fg transition-colors hover:border-ide-cyan/50 focus:border-ide-cyan focus:outline-none disabled:opacity-50"
+                  className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-ide-border bg-ide-bg pl-8 pr-7 font-mono text-[11.5px] font-medium text-ide-fg transition-colors hover:border-ide-cyan/50 focus:border-ide-cyan focus:outline-none disabled:cursor-wait disabled:opacity-60"
                 >
-                  {AVAILABLE_DOMAINS.map((d) => (
-                    <option
-                      key={d}
-                      value={d}
-                      className="bg-ide-panel text-ide-fg"
-                    >
-                      @{d}
+                  {loadingDomains ? (
+                    <option value={domain} className="bg-ide-panel text-ide-comment">
+                      memuat domain...
                     </option>
-                  ))}
+                  ) : (
+                    domains.map((d) => (
+                      <option
+                        key={d}
+                        value={d}
+                        className="bg-ide-panel text-ide-fg"
+                      >
+                        @{d}
+                      </option>
+                    ))
+                  )}
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-ide-comment" />
               </div>
@@ -406,10 +415,11 @@ export function UnifiedSidebarInbox({
               <select
                 value={customDomain}
                 onChange={(e) => setCustomDomain(e.target.value)}
+                disabled={loadingDomains}
                 aria-label="Domain custom"
-                className="h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-ide-border bg-ide-panel px-2 font-mono text-[11px] text-ide-fg focus:border-ide-cyan focus:outline-none"
+                className="h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-ide-border bg-ide-panel px-2 font-mono text-[11px] text-ide-fg focus:border-ide-cyan focus:outline-none disabled:opacity-60"
               >
-                {AVAILABLE_DOMAINS.map((d) => (
+                {domains.map((d) => (
                   <option key={d} value={d}>
                     @{d}
                   </option>
