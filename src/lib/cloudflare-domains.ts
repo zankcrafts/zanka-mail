@@ -18,6 +18,19 @@ interface CloudflareEmailRoutingResponse {
   };
 }
 
+interface CloudflareCatchAllAction {
+  type?: string;
+  value?: string[];
+}
+
+interface CloudflareCatchAllResponse {
+  success: boolean;
+  result?: {
+    enabled?: boolean;
+    actions?: CloudflareCatchAllAction[];
+  };
+}
+
 export function getFallbackDomains(): string[] {
   const raw = process.env.FALLBACK_DOMAINS?.trim();
   if (raw) {
@@ -35,6 +48,60 @@ export function getFallbackDomains(): string[] {
   }
 
   return [...AVAILABLE_DOMAINS];
+}
+
+async function isZoneRoutedForTempMail(
+  zoneId: string,
+  token: string
+): Promise<boolean> {
+  // 1. Check catch-all rule (works with Email Routing Rules: Read permission)
+  const catchAllRes = await fetch(
+    `https://api.cloudflare.com/client/v4/zones/${zoneId}/email/routing/rules/catch_all`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      next: { revalidate: 300 },
+    }
+  );
+
+  if (catchAllRes.ok) {
+    const catchAllData =
+      (await catchAllRes.json()) as CloudflareCatchAllResponse;
+    if (catchAllData.success && catchAllData.result?.enabled === true) {
+      const actions = catchAllData.result.actions ?? [];
+      const routesToWorker = actions.some(
+        (action) =>
+          action.type === "worker" &&
+          Array.isArray(action.value) &&
+          action.value.length > 0
+      );
+      if (routesToWorker) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // 2. Fallback: check Email Routing status endpoint (if token has Email Routing Settings: Read)
+  const routingRes = await fetch(
+    `https://api.cloudflare.com/client/v4/zones/${zoneId}/email/routing`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      next: { revalidate: 300 },
+    }
+  );
+
+  if (!routingRes.ok) {
+    return false;
+  }
+
+  const routingData =
+    (await routingRes.json()) as CloudflareEmailRoutingResponse;
+
+  return routingData.success && routingData.result?.enabled === true;
 }
 
 export async function getActiveEmailDomains(): Promise<string[]> {
@@ -72,28 +139,8 @@ export async function getActiveEmailDomains(): Promise<string[]> {
     const routingChecks = await Promise.all(
       zonesData.result.map(async (zone) => {
         try {
-          const routingRes = await fetch(
-            `https://api.cloudflare.com/client/v4/zones/${zone.id}/email/routing`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-              next: { revalidate: 300 },
-            }
-          );
-
-          if (!routingRes.ok) {
-            return null;
-          }
-
-          const routingData =
-            (await routingRes.json()) as CloudflareEmailRoutingResponse;
-
-          if (routingData.success && routingData.result?.enabled === true) {
-            return zone.name.trim().toLowerCase();
-          }
-
-          return null;
+          const enabled = await isZoneRoutedForTempMail(zone.id, token);
+          return enabled ? zone.name.trim().toLowerCase() : null;
         } catch {
           return null;
         }
