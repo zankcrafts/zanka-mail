@@ -50,8 +50,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="ide-reader-atmosphere flex min-h-[100dvh] w-full flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm">
+    <div className="liquid-bg flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 py-10">
+      <div
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="aurora-orb-cyan absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/20 blur-[110px]" />
+        <div className="aurora-orb-purple absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-purple-500/22 blur-[125px]" />
+        <div className="aurora-orb-cyan absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-pink-500/14 blur-[115px]" />
+      </div>
+      <div className="relative z-10 w-full max-w-sm">
         <div className="ide-gradient-border">
           <div className="ide-email-card p-6 sm:p-7">
             <div className="flex flex-col items-center text-center">

@@ -42,20 +42,20 @@ export function TeduhReader({
         aria-label="Email Reader"
         className="ide-reader-atmosphere flex h-full flex-1 flex-col items-center justify-center px-6 text-center"
       >
-        <div className="flex flex-col items-center">
+        <div className="glass-surface flex flex-col items-center rounded-3xl border border-white/10 px-10 py-9">
           <div className="animate-soft-float relative">
-            <div className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-sky-400/18 via-purple-500/12 to-transparent blur-2xl" />
-            <ZankaLogo className="relative h-20 w-20 opacity-85" />
+            <div className="pointer-events-none absolute -inset-7 rounded-full bg-gradient-to-tr from-cyan-400/28 via-purple-500/22 to-pink-500/18 blur-2xl" />
+            <ZankaLogo className="relative h-20 w-20 drop-shadow-[0_0_24px_rgba(56,189,248,0.4)]" />
           </div>
 
-          <p className="mt-5 text-sm font-semibold tracking-wide text-ide-fg/90">
+          <p className="mt-5 text-sm font-semibold tracking-wide text-ide-fg">
             Ready to receive packets
           </p>
           <p className="mt-1.5 font-mono text-xs text-ide-comment">
             {`// Select an email on the left to inspect its payload`}
           </p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-ide-border bg-ide-panel/80 px-3 py-1 font-mono text-[11px] text-ide-comment backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#9ece6a]" />
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1 font-mono text-[11px] text-ide-comment backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_10px_#34d399]" />
             <span>
               stream: <span className="text-ide-cyan">public.emails</span>
             </span>
@@ -82,7 +82,7 @@ export function TeduhReader({
       className="ide-reader-atmosphere flex h-full min-w-0 flex-1 flex-col"
     >
       {/* Reader Header */}
-      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-ide-border bg-ide-panel/60 px-5 py-4 sm:px-7 sm:py-5">
+      <div className="glass-bar flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-7 sm:py-5">
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ide-purple/18 font-mono text-xs font-bold text-ide-purple ring-1 ring-ide-purple/30">
             {getInitials(message.fromName)}
@@ -224,7 +224,7 @@ export function TeduhReader({
               />
             </div>
           ) : (
-            <div className="rounded-xl border border-ide-border bg-ide-panel p-5 sm:p-6">
+            <div className="glass-surface rounded-2xl border border-white/10 p-5 sm:p-6">
               <div className="whitespace-pre-line font-sans text-[14.5px] leading-[1.85] text-ide-fg">
                 {message.body}
               </div>

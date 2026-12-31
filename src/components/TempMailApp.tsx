@@ -515,9 +515,19 @@ export function TempMailApp() {
   }, [accessMode, isAuthenticated, notify, router, togglingMode]);
 
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col bg-ide-bg text-ide-fg lg:h-screen lg:overflow-hidden">
-      {/* Window / Brand Header Bar */}
-      <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-ide-border bg-ide-bg/90 px-3.5 backdrop-blur-md sm:px-4">
+    <div className="liquid-bg flex min-h-[100dvh] w-full flex-col overflow-x-clip text-ide-fg lg:h-screen lg:overflow-hidden">
+      {/* Ambient Liquid Aurora Orbs behind Glass Panels */}
+      <div
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="aurora-orb-cyan absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/18 blur-[110px]" />
+        <div className="aurora-orb-purple absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-purple-500/20 blur-[125px]" />
+        <div className="aurora-orb-cyan absolute bottom-[-6rem] left-1/3 h-72 w-72 rounded-full bg-pink-500/14 blur-[115px]" />
+      </div>
+
+      {/* Liquid Glass Header Bar */}
+      <header className="glass-bar sticky top-0 z-30 flex h-13 shrink-0 items-center justify-between border-b border-white/10 px-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           {/* macOS Window Control Dots */}
           <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
@@ -608,7 +618,7 @@ export function TempMailApp() {
       </header>
 
       {/* Main Workspace (Scrollable on mobile, split 2-panel on desktop) */}
-      <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
+      <div className="relative z-10 flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
         {!readerExpanded && (
           <div className="flex flex-1 flex-col pb-2 lg:min-h-0 lg:flex-none lg:overflow-hidden lg:pb-0">
             <UnifiedSidebarInbox
@@ -654,11 +664,11 @@ export function TempMailApp() {
         </div>
       </div>
 
-      {/* Responsive Bottom Status Bar */}
-      <footer className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-ide-border bg-ide-bg px-3.5 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] font-mono text-[10.5px] text-ide-comment">
+      {/* Liquid Glass Responsive Status Bar */}
+      <footer className="glass-bar relative z-20 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/10 px-3.5 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] font-mono text-[10.5px] text-ide-comment sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-ide-green">
-            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_6px_#9ece6a]" />
+          <span className="neon-text-green inline-flex items-center gap-1.5 font-semibold text-ide-green">
+            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#34d399]" />
             <span>LISTENING</span>
           </span>
           <span className="hidden truncate sm:inline">

@@ -202,9 +202,9 @@ export function UnifiedSidebarInbox({
   };
 
   return (
-    <aside className="flex w-full flex-col bg-ide-panel lg:h-full lg:w-[410px] lg:shrink-0 lg:border-r lg:border-ide-border">
-      {/* Active Email Block (Gradient Border IDE Card) */}
-      <div className="shrink-0 border-b border-ide-border p-3.5">
+    <aside className="glass-panel flex w-full flex-col lg:h-full lg:w-[410px] lg:shrink-0 lg:border-r lg:border-white/10">
+      {/* Active Email Block (Liquid Glass Card) */}
+      <div className="shrink-0 border-b border-white/10 p-3.5">
         <div ref={qrRef} className="relative">
           <div className="ide-gradient-border">
             <div className="ide-email-card p-3.5">
@@ -227,7 +227,7 @@ export function UnifiedSidebarInbox({
                   type="button"
                   onClick={onCopy}
                   title={email}
-                  className="block w-full cursor-pointer truncate text-left font-mono text-[14px] font-semibold tracking-tight text-ide-cyan transition-opacity hover:opacity-85"
+                  className="neon-text-cyan block w-full cursor-pointer truncate text-left font-mono text-[14px] font-semibold tracking-tight text-ide-cyan transition-opacity hover:opacity-85"
                 >
                   &ldquo;{username}
                   <span className="text-ide-purple">@{domain}</span>&rdquo;
@@ -480,10 +480,10 @@ export function UnifiedSidebarInbox({
         )}
       </div>
 
-      {/* Unified IDE Inbox Log Section */}
-      <div className="flex min-h-0 flex-1 flex-col bg-ide-bg/50">
+      {/* Unified Liquid Glass Inbox Log Section */}
+      <div className="flex min-h-0 flex-1 flex-col bg-white/[0.015]">
         {/* Inbox Header */}
-        <div className="shrink-0 border-b border-ide-border px-3.5 py-2.5">
+        <div className="shrink-0 border-b border-white/10 px-3.5 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-mono text-xs">
               <Terminal className="h-3.5 w-3.5 text-ide-purple" />
@@ -607,10 +607,10 @@ export function UnifiedSidebarInbox({
                           onSelectMessage(msg.id);
                         }
                       }}
-                      className={`relative flex cursor-pointer items-start gap-3 border-l-2 px-3.5 py-3 transition-colors ${
+                      className={`relative flex cursor-pointer items-start gap-3 border-l-2 px-3.5 py-3 transition-all ${
                         isSelected
-                          ? "border-l-ide-purple bg-ide-elevated/85"
-                          : "border-l-transparent hover:bg-ide-panel"
+                          ? "border-l-ide-cyan bg-white/[0.075] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                          : "border-l-transparent hover:bg-white/[0.04]"
                       }`}
                     >
                       {/* Green Unread Dot */}

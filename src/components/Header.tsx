@@ -6,7 +6,7 @@ import { ZankaLogo } from "./ZankaLogo";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-ide-border bg-ide-bg/90 px-4 backdrop-blur-md">
+    <header className="glass-bar sticky top-0 z-30 flex h-13 items-center justify-between border-b border-white/10 px-4">
       <Link
         href="/"
         className="inline-flex items-center gap-2 transition-opacity hover:opacity-90"

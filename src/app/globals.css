@@ -1,73 +1,196 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ide-bg: #0f111a;
-  --color-ide-main: #151722;
-  --color-ide-panel: #131520;
-  --color-ide-elevated: #1c2033;
-  --color-ide-border: #272c42;
-  --color-ide-fg: #cdd6f4;
-  --color-ide-comment: #6f78a3;
-  --color-ide-cyan: #7dcfff;
-  --color-ide-purple: #bb9af7;
-  --color-ide-green: #9ece6a;
-  --color-ide-amber: #e0af68;
-  --color-ide-pink: #f7768e;
+  --color-ide-bg: #070914;
+  --color-ide-main: #0c1022;
+  --color-ide-panel: #0b0f1e;
+  --color-ide-elevated: #141a33;
+  --color-ide-border: rgba(148, 163, 255, 0.16);
+  --color-ide-fg: #e2e8ff;
+  --color-ide-comment: #818db8;
+  --color-ide-cyan: #22d3ee;
+  --color-ide-purple: #c084fc;
+  --color-ide-green: #34d399;
+  --color-ide-amber: #fbbf24;
+  --color-ide-pink: #f472b6;
   --font-sans: var(--font-plus-jakarta-sans);
   --font-mono: var(--font-jetbrains-mono);
 }
 
 :root {
   color-scheme: dark;
-  --background: #0f111a;
-  --foreground: #cdd6f4;
+  --background: #070914;
+  --foreground: #e2e8ff;
 }
 
 html,
 body {
-  background-color: #0f111a;
-  color: #cdd6f4;
+  background-color: #070914;
+  color: #e2e8ff;
   font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Subtle dot-grid + ambient cyan/purple glow for right panel */
-.ide-reader-atmosphere {
-  background-color: #121420;
+/* Base deep cyberpunk backdrop with faint dot-grid */
+.liquid-bg {
+  position: relative;
+  background-color: #070914;
   background-image:
-    radial-gradient(ellipse 55% 42% at 18% 18%, rgba(56, 189, 248, 0.085), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 82% 76%, rgba(168, 85, 247, 0.095), transparent 72%),
-    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+    radial-gradient(ellipse 65% 50% at 15% 10%, rgba(34, 211, 238, 0.14), transparent 65%),
+    radial-gradient(ellipse 60% 48% at 88% 22%, rgba(168, 85, 247, 0.16), transparent 68%),
+    radial-gradient(ellipse 55% 45% at 55% 92%, rgba(244, 114, 182, 0.1), transparent 70%),
+    radial-gradient(rgba(165, 180, 252, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
 }
 
-/* Crisp cyan/purple gradient border wrapper for email card */
-.ide-gradient-border {
-  padding: 1px;
-  border-radius: 0.9rem;
+/* Drifting liquid aurora orbs behind frosted glass */
+@keyframes aurora-drift-1 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(42px, 28px, 0) scale(1.08);
+  }
+}
+
+@keyframes aurora-drift-2 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-36px, -24px, 0) scale(1.1);
+  }
+}
+
+.aurora-orb-cyan {
+  animation: aurora-drift-1 14s ease-in-out infinite;
+}
+
+.aurora-orb-purple {
+  animation: aurora-drift-2 17s ease-in-out infinite;
+}
+
+/* Frosted Glassmorphism Panel */
+.glass-panel {
   background: linear-gradient(
-    130deg,
-    rgba(56, 189, 248, 0.65) 0%,
-    rgba(124, 124, 248, 0.38) 50%,
-    rgba(168, 85, 247, 0.65) 100%
+    165deg,
+    rgba(16, 22, 44, 0.66) 0%,
+    rgba(10, 14, 30, 0.72) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-bar {
+  background: rgba(9, 13, 28, 0.68);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 32px -16px rgba(0, 0, 0, 0.65);
+}
+
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px -16px rgba(0, 0, 0, 0.6);
+}
+
+/* Refractive Liquid Glass Gradient Rim */
+.ide-gradient-border {
+  position: relative;
+  padding: 1px;
+  border-radius: 1.05rem;
+  background: linear-gradient(
+    135deg,
+    rgba(34, 211, 238, 0.78) 0%,
+    rgba(168, 85, 247, 0.62) 52%,
+    rgba(244, 114, 182, 0.72) 100%
   );
   box-shadow:
-    0 14px 36px -16px rgba(56, 189, 248, 0.25),
-    0 8px 24px -14px rgba(168, 85, 247, 0.3);
+    0 0 28px -12px rgba(34, 211, 238, 0.45),
+    0 0 32px -14px rgba(168, 85, 247, 0.5),
+    0 16px 38px -18px rgba(0, 0, 0, 0.8);
 }
 
 .ide-email-card {
-  border-radius: calc(0.9rem - 1px);
-  background: linear-gradient(155deg, #141827 0%, #171b2c 60%, #1a1e31 100%);
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(1.05rem - 1px);
+  background: linear-gradient(
+    150deg,
+    rgba(18, 25, 52, 0.82) 0%,
+    rgba(12, 16, 36, 0.88) 58%,
+    rgba(26, 17, 46, 0.84) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(34, 211, 238, 0.14);
 }
 
-/* Subtle OTP spotlight banner */
+/* Liquid specular sheen across top edge of email card */
+.ide-email-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 44%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* Reader atmosphere with translucent frosted depth */
+.ide-reader-atmosphere {
+  background: linear-gradient(
+    160deg,
+    rgba(11, 15, 31, 0.52) 0%,
+    rgba(15, 13, 32, 0.58) 100%
+  );
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+/* Liquid Glass OTP Spotlight Banner */
 .ide-otp-banner {
   background: linear-gradient(
-    112deg,
-    rgba(158, 206, 106, 0.14) 0%,
-    rgba(56, 189, 248, 0.1) 60%,
-    rgba(168, 85, 247, 0.08) 100%
+    115deg,
+    rgba(52, 211, 153, 0.16) 0%,
+    rgba(34, 211, 238, 0.13) 50%,
+    rgba(168, 85, 247, 0.14) 100%
   );
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 28px -12px rgba(52, 211, 153, 0.45);
+}
+
+/* Neon text glow for active identifiers */
+.neon-text-cyan {
+  text-shadow: 0 0 16px rgba(34, 211, 238, 0.42);
+}
+
+.neon-text-green {
+  text-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+}
+
+/* Hover glow helper */
+.ide-btn-glow:hover {
+  box-shadow:
+    0 0 18px -5px rgba(34, 211, 238, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 /* Ambient float for empty-state logo */
@@ -76,7 +199,7 @@ body {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-6px);
   }
 }
 
@@ -89,7 +212,7 @@ body {
     transform: scale(0.94);
   }
   55% {
-    transform: scale(1.04);
+    transform: scale(1.05);
   }
   100% {
     transform: scale(1);
@@ -170,12 +293,7 @@ body {
   animation: slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Hover glow helper */
-.ide-btn-glow:hover {
-  box-shadow: 0 0 18px -6px rgba(125, 207, 255, 0.45);
-}
-
-/* Crisp IDE scrollbars */
+/* Sleek glass scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -186,10 +304,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b314a;
+  background: rgba(129, 141, 184, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d4568;
+  background: rgba(34, 211, 238, 0.45);
 }
