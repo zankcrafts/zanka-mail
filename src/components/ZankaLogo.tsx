@@ -9,6 +9,8 @@ interface ZankaLogoProps {
   showText?: boolean;
   /** Aktifkan animasi mengambang & kilau kaca (default: true) */
   animated?: boolean;
+  /** Kontras warna teks logo (default: 'dark' untuk tema Es Malam) */
+  variant?: 'dark' | 'light';
   /** Class tambahan untuk wrapper */
   className?: string;
 }
@@ -17,6 +19,7 @@ export function ZankaLogo({
   size = 36,
   showText = true,
   animated = true,
+  variant = 'dark',
   className = '',
 }: ZankaLogoProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -42,6 +45,13 @@ export function ZankaLogo({
     ? 'animate-[zanka-sheen-bottom_6s_ease-in-out_-1s_infinite] motion-reduce:animate-none'
     : '';
 
+  const textMain = variant === 'dark' ? 'text-slate-50' : 'text-slate-900';
+  const textAccent = variant === 'dark' ? 'text-sky-400' : 'text-sky-600';
+  const glowClass =
+    variant === 'dark'
+      ? 'drop-shadow-[0_0_16px_rgba(56,189,248,0.34)]'
+      : '';
+
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <svg
@@ -52,7 +62,7 @@ export function ZankaLogo({
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-label="Logo Zanka Mail"
-        className="shrink-0 overflow-visible"
+        className={`shrink-0 overflow-visible ${glowClass}`}
       >
         <defs>
           <radialGradient
@@ -63,11 +73,11 @@ export function ZankaLogo({
             fx="32%"
             fy="26%"
           >
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
-            <stop offset="30%" stopColor="#e0f2fe" stopOpacity="0.88" />
-            <stop offset="66%" stopColor="#7dd3fc" stopOpacity="0.82" />
-            <stop offset="90%" stopColor="#38bdf8" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.72" />
+            <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.95" />
+            <stop offset="28%" stopColor="#bae6fd" stopOpacity="0.86" />
+            <stop offset="62%" stopColor="#38bdf8" stopOpacity="0.8" />
+            <stop offset="88%" stopColor="#0284c7" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#0c4a6e" stopOpacity="0.78" />
           </radialGradient>
 
           <linearGradient
@@ -78,15 +88,15 @@ export function ZankaLogo({
             y2="102"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="#bae6fd" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.45" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+            <stop offset="50%" stopColor="#7dd3fc" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.55" />
           </linearGradient>
 
           <radialGradient id={idSmallBubble} cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-            <stop offset="55%" stopColor="#e0f2fe" stopOpacity="0.75" />
-            <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.7" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
+            <stop offset="52%" stopColor="#bae6fd" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.68" />
           </radialGradient>
 
           <linearGradient
@@ -109,8 +119,8 @@ export function ZankaLogo({
             y2="78"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0%" stopColor="#f0f9ff" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.55" />
+            <stop offset="0%" stopColor="#f0f9ff" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.6" />
           </linearGradient>
 
           <linearGradient
@@ -134,8 +144,8 @@ export function ZankaLogo({
               dx="0"
               dy="3"
               stdDeviation="2.5"
-              floodColor="#0284c7"
-              floodOpacity="0.22"
+              floodColor="#0c4a6e"
+              floodOpacity="0.32"
             />
           </filter>
         </defs>
@@ -147,10 +157,10 @@ export function ZankaLogo({
             cy="21"
             r="8"
             fill={`url(#${idSmallBubble})`}
-            stroke="#bae6fd"
+            stroke="#7dd3fc"
             strokeWidth="1.2"
           />
-          <circle cx="100.3" cy="18.3" r="1.9" fill="#ffffff" opacity="0.9" />
+          <circle cx="100.3" cy="18.3" r="1.9" fill="#ffffff" opacity="0.92" />
         </g>
 
         {/* Gelembung kecil kiri bawah */}
@@ -160,10 +170,10 @@ export function ZankaLogo({
             cy="96"
             r="5"
             fill={`url(#${idSmallBubble})`}
-            stroke="#bae6fd"
+            stroke="#7dd3fc"
             strokeWidth="1"
           />
-          <circle cx="14.3" cy="94.3" r="1.3" fill="#ffffff" opacity="0.9" />
+          <circle cx="14.3" cy="94.3" r="1.3" fill="#ffffff" opacity="0.92" />
         </g>
 
         {/* Bola gelembung kaca utama */}
@@ -183,12 +193,12 @@ export function ZankaLogo({
             <path d="M 34 78 L 60 56 L 86 78 Z" fill={`url(#${idEnvBottom})`} />
             <path
               d="M 35 77 L 55 60 M 85 77 L 65 60"
-              stroke="#bae6fd"
+              stroke="#7dd3fc"
               strokeWidth="1.2"
               strokeLinecap="round"
-              opacity="0.7"
+              opacity="0.72"
             />
-            <path d="M 34 42 L 60 65 L 86 42 Z" fill="#0284c7" opacity="0.1" />
+            <path d="M 34 42 L 60 65 L 86 42 Z" fill="#0284c7" opacity="0.12" />
             <path
               d="M 34 42 L 56.5 60.2 Q 60 63 63.5 60.2 L 86 42 Z"
               fill={`url(#${idEnvFlap})`}
@@ -220,9 +230,9 @@ export function ZankaLogo({
             stroke="#ffffff"
             strokeWidth="4.2"
             strokeLinecap="round"
-            opacity="0.82"
+            opacity="0.86"
           />
-          <circle cx="24.8" cy="53.5" r="2.4" fill="#ffffff" opacity="0.78" />
+          <circle cx="24.8" cy="53.5" r="2.4" fill="#ffffff" opacity="0.82" />
         </g>
 
         {/* Pantulan cahaya tipis kanan bawah */}
@@ -232,14 +242,14 @@ export function ZankaLogo({
             stroke="#e0f2fe"
             strokeWidth="2.4"
             strokeLinecap="round"
-            opacity="0.58"
+            opacity="0.72"
           />
         </g>
       </svg>
 
       {showText && (
-        <span className="font-sans text-lg font-bold tracking-tight text-slate-900">
-          Zanka <span className="text-sky-600">Mail</span>
+        <span className={`font-sans text-lg font-bold tracking-tight ${textMain}`}>
+          Zanka <span className={textAccent}>Mail</span>
         </span>
       )}
     </div>

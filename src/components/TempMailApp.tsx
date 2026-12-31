@@ -518,22 +518,50 @@ export function TempMailApp() {
   }, [accessMode, isAuthenticated, notify, router, togglingMode]);
 
   return (
-    <div className="glacier-bg relative flex min-h-[100dvh] w-full flex-col text-slate-900">
-      {/* Soft floating glacier bubbles */}
+    <div className="glacier-dark-bg relative flex min-h-[100dvh] w-full flex-col text-slate-100">
+      {/* Soft floating dark glacier orbs & translucent glass bubbles */}
       <div
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         aria-hidden="true"
       >
-        <div className="animate-bubble-1 absolute -left-20 -top-16 h-80 w-80 rounded-full bg-[#bae6fd]/45 blur-3xl" />
-        <div className="animate-bubble-2 absolute -right-24 top-20 h-96 w-96 rounded-full bg-[#7dd3fc]/35 blur-3xl" />
-        <div className="animate-bubble-3 absolute bottom-[-4rem] left-1/3 h-80 w-80 rounded-full bg-white/75 blur-3xl" />
-        <div className="animate-bubble-2 absolute left-1/4 top-1/3 h-40 w-40 rounded-full border border-white/60 bg-white/25" />
-        <div className="animate-bubble-1 absolute right-1/4 bottom-24 h-28 w-28 rounded-full border border-white/60 bg-sky-100/35" />
+        <div
+          className="absolute -left-24 -top-20 h-96 w-96 animate-[glacier-orb-float_12s_ease-in-out_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(56,189,248,0.16) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute -right-28 top-16 h-[28rem] w-[28rem] animate-[glacier-orb-float_14s_ease-in-out_-3s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(125,211,252,0.12) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute bottom-[-5rem] left-1/3 h-96 w-96 animate-[glacier-orb-float_16s_ease-in-out_-6s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(14,165,233,0.14) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-16 right-1/4 h-80 w-80 animate-[glacier-orb-float_15s_ease-in-out_-2s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 70%)",
+          }}
+        />
+
+        {/* Crisp translucent glass bubbles */}
+        <div className="absolute left-[14%] top-[28%] h-36 w-36 animate-[glacier-orb-float_13s_ease-in-out_-1s_infinite] rounded-full border border-sky-200/20 bg-sky-300/[0.04] backdrop-blur-md motion-reduce:animate-none" />
+        <div className="absolute bottom-[18%] right-[12%] h-24 w-24 animate-[glacier-orb-float_11s_ease-in-out_-4s_infinite] rounded-full border border-sky-200/20 bg-sky-300/[0.04] backdrop-blur-md motion-reduce:animate-none" />
+        <div className="absolute right-[34%] top-[14%] h-14 w-14 animate-[glacier-orb-float_10s_ease-in-out_-2.5s_infinite] rounded-full border border-sky-200/20 bg-sky-300/[0.04] backdrop-blur-md motion-reduce:animate-none" />
       </div>
 
-      {/* Clean Compact Header */}
-      <header className="glacier-header sticky top-0 z-30">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      {/* Dark Glass Header */}
+      <header className="glacier-dark-header sticky top-0 z-30">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6">
           <Link
             href="/"
             className="inline-flex shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-90"
@@ -541,7 +569,7 @@ export function TempMailApp() {
             <ZankaLogo size={34} />
           </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {authEnabled && (isAuthenticated || accessMode === "public") && (
               <button
                 type="button"
@@ -554,16 +582,16 @@ export function TempMailApp() {
                       : "Klik untuk mengunci mode Privat"
                     : "Masuk untuk mengubah mode akses"
                 }
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/90 bg-white/75 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700 disabled:opacity-60"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-sky-200/15 bg-white/[0.06] px-2.5 text-xs font-semibold text-slate-100 transition-all hover:bg-sky-400/15 disabled:opacity-60 sm:px-3"
               >
                 {accessMode === "private" ? (
                   <>
-                    <Lock className="h-3.5 w-3.5 text-sky-600" />
+                    <Lock className="h-3.5 w-3.5 text-sky-300" />
                     <span className="hidden sm:inline">Privat</span>
                   </>
                 ) : (
                   <>
-                    <Globe className="h-3.5 w-3.5 text-emerald-600" />
+                    <Globe className="h-3.5 w-3.5 text-emerald-300" />
                     <span className="hidden sm:inline">Publik</span>
                   </>
                 )}
@@ -573,9 +601,9 @@ export function TempMailApp() {
             <Link
               href="/api-docs"
               title="Panduan API"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/90 bg-white/75 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-sky-200/15 bg-white/[0.06] px-2.5 text-xs font-semibold text-slate-100 transition-all hover:bg-sky-400/15 sm:px-3"
             >
-              <BookOpen className="h-3.5 w-3.5 text-sky-600" />
+              <BookOpen className="h-3.5 w-3.5 text-sky-300" />
               <span className="hidden sm:inline">API</span>
             </Link>
 
@@ -585,16 +613,16 @@ export function TempMailApp() {
                 onClick={() => void handleLogout()}
                 title="Keluar"
                 aria-label="Keluar"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/75 text-slate-500 shadow-sm transition-all hover:bg-rose-50 hover:text-rose-600"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-sky-200/15 bg-white/[0.06] text-slate-300 transition-all hover:border-rose-400/35 hover:bg-rose-500/15 hover:text-rose-300"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
             )}
 
-            <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/90 bg-white/80 px-3 text-xs font-semibold text-slate-700 shadow-sm">
+            <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 text-xs font-semibold text-emerald-300 sm:px-3">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
               <span>Aktif</span>
             </span>
@@ -651,13 +679,13 @@ export function TempMailApp() {
       {/* Mobile Slide-up Reader Modal */}
       {mobileModalOpen && selectedMessage && (
         <div
-          className="fixed inset-0 z-40 flex flex-col bg-sky-950/25 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col bg-slate-950/60 backdrop-blur-sm lg:hidden"
           role="dialog"
           aria-modal="true"
           onClick={() => setMobileModalOpen(false)}
         >
           <div
-            className="animate-slide-up mt-8 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-3xl bg-[#f0f9ff] shadow-2xl"
+            className="animate-slide-up mt-8 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-3xl border-t border-sky-200/20 bg-[#09182b] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <TeduhReader

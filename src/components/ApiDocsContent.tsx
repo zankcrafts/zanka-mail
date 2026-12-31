@@ -80,10 +80,10 @@ function CopyButton({ text }: { text: string }) {
       onClick={handleCopy}
       title="Salin"
       aria-label="Salin"
-      className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/80 bg-white/80 text-slate-500 transition-colors hover:bg-white hover:text-sky-600"
+      className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-sky-200/15 bg-white/[0.06] text-slate-300 transition-colors hover:bg-sky-400/15 hover:text-sky-200"
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-emerald-500" />
+        <Check className="h-3.5 w-3.5 text-emerald-400" />
       ) : (
         <Copy className="h-3.5 w-3.5" />
       )}
@@ -94,19 +94,19 @@ function CopyButton({ text }: { text: string }) {
 export function ApiDocsContent() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <div className="glacier-glass rounded-3xl p-6 sm:p-8">
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+      <div className="glacier-dark-glass rounded-3xl p-6 sm:p-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-50">
           Panduan API
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-slate-400">
           Gunakan endpoint berikut untuk mengintegrasikan Zanka Mail dengan bot
           atau aplikasi otomatis Anda.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-sky-200/80 bg-white/80 px-4 py-3 text-xs font-medium text-slate-700">
-          <KeyRound className="h-4 w-4 shrink-0 text-sky-600" />
+        <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-sky-300/25 bg-sky-500/10 px-4 py-3 text-xs font-medium text-slate-200">
+          <KeyRound className="h-4 w-4 shrink-0 text-sky-300" />
           <span>Header wajib:</span>
-          <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-sky-800">
+          <span className="rounded-full bg-sky-400/20 px-2.5 py-0.5 font-mono text-sky-200">
             x-api-key: YOUR_API_KEY
           </span>
         </div>
@@ -114,30 +114,35 @@ export function ApiDocsContent() {
 
       <div className="mt-5 space-y-4">
         {ENDPOINTS.map((ep) => (
-          <section key={ep.id} className="glacier-glass rounded-3xl p-5 sm:p-6">
+          <section
+            key={ep.id}
+            className="glacier-dark-glass rounded-3xl p-5 sm:p-6"
+          >
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span
-                className={`rounded-full px-3 py-0.5 text-xs font-bold text-white ${
-                  ep.method === "DELETE" ? "bg-rose-500" : "bg-[#0284c7]"
+                className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                  ep.method === "DELETE"
+                    ? "bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/35"
+                    : "bg-sky-400/20 text-sky-200 ring-1 ring-sky-300/35"
                 }`}
               >
                 {ep.method}
               </span>
-              <span className="font-semibold text-slate-900">{ep.path}</span>
+              <span className="font-semibold text-slate-100">{ep.path}</span>
             </div>
 
-            <p className="mt-2 text-sm text-slate-600">{ep.desc}</p>
+            <p className="mt-2 text-sm text-slate-400">{ep.desc}</p>
 
             <div className="mt-4 space-y-3">
-              <div className="flex items-start justify-between gap-2 rounded-2xl border border-white/90 bg-white/75 p-3.5">
-                <pre className="overflow-x-auto text-xs leading-relaxed text-slate-800">
+              <div className="flex items-start justify-between gap-2 rounded-2xl border border-sky-200/10 bg-slate-950/55 p-3.5">
+                <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-sky-200">
                   <code>{ep.curl}</code>
                 </pre>
                 <CopyButton text={ep.curl} />
               </div>
 
-              <div className="flex items-start justify-between gap-2 rounded-2xl border border-sky-100 bg-sky-50/75 p-3.5">
-                <pre className="overflow-x-auto text-xs leading-relaxed text-slate-700">
+              <div className="flex items-start justify-between gap-2 rounded-2xl border border-sky-200/10 bg-slate-950/40 p-3.5">
+                <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-slate-200">
                   <code>{ep.response}</code>
                 </pre>
                 <CopyButton text={ep.response} />

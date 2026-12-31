@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Zanka Mail — Email Sementara Cepat & Bersih",
   description:
-    "Layanan email sementara yang cerah, bersih, dan otomatis menerima pesan serta kode OTP secara langsung.",
+    "Layanan email sementara bergaya Glacier Bubble Es Malam yang tenang, modern, dan otomatis menerima pesan serta kode OTP secara langsung.",
 };
 
 export default function RootLayout({
@@ -28,9 +28,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-[#f0f9ff] text-slate-900 selection:bg-sky-200 selection:text-sky-950">
+      <body className="min-h-full bg-[#050c18] text-slate-100 selection:bg-sky-500/30 selection:text-sky-100">
         {children}
       </body>
     </html>

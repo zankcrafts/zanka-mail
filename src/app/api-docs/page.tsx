@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ApiDocsPage() {
   return (
-    <div className="glacier-bg relative flex min-h-[100dvh] flex-col">
+    <div className="glacier-dark-bg relative flex min-h-[100dvh] flex-col">
       <Header />
       <main className="relative z-10 flex-1 pb-10">
         <ApiDocsContent />
