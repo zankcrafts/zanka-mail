@@ -536,12 +536,9 @@ export function TempMailApp() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-90"
+            className="inline-flex shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            <ZankaLogo className="h-9 w-9 shrink-0 drop-shadow-sm" />
-            <span className="text-[18px] font-extrabold tracking-tight text-[#0f172a]">
-              Zanka Mail
-            </span>
+            <ZankaLogo size={34} />
           </Link>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -606,7 +603,7 @@ export function TempMailApp() {
       </header>
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 pb-8 pt-5 sm:px-6 lg:h-[calc(100vh-4rem)] lg:flex-row lg:pb-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 p-4 pb-[max(2rem,env(safe-area-inset-bottom))] md:p-6 lg:min-h-0 lg:flex-row">
         {!readerExpanded && (
           <UnifiedSidebarInbox
             username={username}
@@ -642,6 +639,7 @@ export function TempMailApp() {
         <div className="hidden min-h-0 min-w-0 flex-1 lg:flex">
           <TeduhReader
             message={selectedMessage}
+            activeEmail={email}
             expanded={readerExpanded}
             onToggleExpand={() => setReaderExpanded((prev) => !prev)}
             onDelete={(id) => void handleDeleteMessage(id)}
@@ -664,6 +662,7 @@ export function TempMailApp() {
           >
             <TeduhReader
               message={selectedMessage}
+              activeEmail={email}
               onDelete={(id) => void handleDeleteMessage(id)}
               onCopyOtp={handleCopyOtp}
               onCloseMobile={() => setMobileModalOpen(false)}

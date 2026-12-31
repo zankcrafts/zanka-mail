@@ -62,7 +62,7 @@ interface UnifiedSidebarInboxProps {
 
 const FILTERS: { id: InboxFilter; label: string }[] = [
   { id: "all", label: "Semua" },
-  { id: "otp", label: "Kode OTP" },
+  { id: "otp", label: "OTP" },
   { id: "recent", label: "Terbaru" },
 ];
 
@@ -208,7 +208,7 @@ export function UnifiedSidebarInbox({
         <div className="glacier-capsule rounded-3xl p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-sky-700">
-              Alamat email sementara
+              Alamat Aktif
             </span>
             <button
               type="button"
@@ -231,7 +231,7 @@ export function UnifiedSidebarInbox({
             className="mt-2.5 block w-full cursor-pointer rounded-2xl border border-sky-200/80 bg-white/80 px-4 py-3 text-left transition-all hover:border-sky-300 hover:bg-white active:scale-[0.995] disabled:opacity-60"
           >
             {ready ? (
-              <span className="block truncate text-[16px] font-bold tracking-tight text-slate-900 sm:text-[17px]">
+              <span className="block break-all text-[16px] font-bold leading-snug tracking-tight text-slate-900 sm:text-[17px]">
                 <span>{username}</span>
                 <span className="text-sky-600">@{domain}</span>
               </span>
@@ -263,22 +263,22 @@ export function UnifiedSidebarInbox({
             <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
           </div>
 
-          {/* Primary Action Buttons: Salin, Segarkan, Alamat Baru */}
-          <div className="mt-3.5 grid grid-cols-3 gap-2">
+          {/* Primary Actions: Salin, Segarkan */}
+          <div className="mt-3.5 flex items-center gap-2">
             <button
               type="button"
               onClick={onCopy}
               disabled={!ready}
-              className={`inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 sm:text-[13px] ${
+              className={`inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl text-sm font-semibold transition-all active:scale-95 disabled:opacity-50 ${
                 copied
                   ? "animate-copy-pop bg-emerald-500 text-white shadow-md shadow-emerald-200"
-                  : "bg-sky-600 text-white shadow-md shadow-sky-200/80 hover:bg-sky-700"
+                  : "bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-md shadow-sky-200/80 hover:from-sky-600 hover:to-cyan-600"
               }`}
             >
               {copied ? (
                 <>
                   <Check className="h-4 w-4 shrink-0" />
-                  <span>Tersalin</span>
+                  <span>Tersalin!</span>
                 </>
               ) : (
                 <>
@@ -292,57 +292,59 @@ export function UnifiedSidebarInbox({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-white/90 bg-white/80 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700 active:scale-95 disabled:opacity-60 sm:text-[13px]"
+              title="Segarkan kotak masuk"
+              aria-label="Segarkan kotak masuk"
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-white/90 bg-white/80 px-3.5 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700 active:scale-95 disabled:opacity-60 sm:text-sm"
             >
               <RefreshCw
                 className={`h-4 w-4 shrink-0 text-sky-600 ${
                   refreshing ? "animate-spin" : ""
                 }`}
               />
-              <span>Segarkan</span>
+              <span className="hidden sm:inline">Segarkan</span>
             </button>
+          </div>
 
+          {/* 3 Rounded Action Buttons: Acak, Kustom, Riwayat */}
+          <div className="mt-2.5 grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={onRandomize}
               disabled={!ready}
-              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-white/90 bg-white/80 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700 active:scale-95 disabled:opacity-50 sm:text-[13px]"
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/85 bg-white/65 text-xs font-semibold text-slate-700 transition-all hover:bg-white hover:text-sky-700 active:scale-95 disabled:opacity-50"
             >
-              <Shuffle className="h-4 w-4 shrink-0 text-sky-600" />
-              <span>Alamat Baru</span>
+              <Shuffle className="h-3.5 w-3.5 text-sky-600" />
+              <span>Acak</span>
             </button>
-          </div>
 
-          {/* Secondary Utility Pills: Ubah Nama & Riwayat */}
-          <div className="mt-2.5 flex items-center gap-2">
             <button
               type="button"
               onClick={toggleCustom}
               disabled={!ready}
               aria-expanded={showCustom}
-              className={`inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-all disabled:opacity-50 ${
+              className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-all disabled:opacity-50 ${
                 showCustom
                   ? "border-sky-300 bg-sky-100 text-sky-800"
-                  : "border-white/80 bg-white/55 text-slate-600 hover:bg-white/90 hover:text-sky-700"
+                  : "border-white/85 bg-white/65 text-slate-700 hover:bg-white hover:text-sky-700"
               }`}
             >
-              <Pencil className="h-3.5 w-3.5" />
-              <span>Ubah Nama</span>
+              <Pencil className="h-3.5 w-3.5 text-sky-600" />
+              <span>Kustom</span>
             </button>
 
             <button
               type="button"
               onClick={toggleHistory}
               aria-expanded={showHistory}
-              className={`inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-all ${
+              className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-all ${
                 showHistory
                   ? "border-sky-300 bg-sky-100 text-sky-800"
-                  : "border-white/80 bg-white/55 text-slate-600 hover:bg-white/90 hover:text-sky-700"
+                  : "border-white/85 bg-white/65 text-slate-700 hover:bg-white hover:text-sky-700"
               }`}
             >
-              <Clock className="h-3.5 w-3.5" />
+              <Clock className="h-3.5 w-3.5 text-sky-600" />
               <span>Riwayat</span>
-              <span className="rounded-full bg-sky-100 px-1.5 text-[11px] font-semibold text-sky-700">
+              <span className="rounded-full bg-sky-100 px-1.5 text-[10.5px] font-bold text-sky-700">
                 {history.length}
               </span>
             </button>
@@ -505,25 +507,32 @@ export function UnifiedSidebarInbox({
           )}
         </div>
 
-        {/* Filter Pills */}
-        <div className="mb-3 flex shrink-0 items-center gap-1.5">
-          {FILTERS.map((item) => {
-            const active = filter === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onFilterChange(item.id)}
-                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                  active
-                    ? "bg-sky-600 text-white shadow-sm shadow-sky-200"
-                    : "bg-white/65 text-slate-600 hover:bg-white hover:text-sky-700"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        {/* Filter Pills + Realtime Indicator */}
+        <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            {FILTERS.map((item) => {
+              const active = filter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onFilterChange(item.id)}
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    active
+                      ? "bg-sky-600 text-white shadow-sm shadow-sky-200"
+                      : "bg-white/65 text-slate-600 hover:bg-white hover:text-sky-700"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span>Realtime</span>
+          </span>
         </div>
 
         {/* Message List */}

@@ -64,7 +64,7 @@ export default function LoginPage() {
       <div className="glacier-glass relative z-10 w-full max-w-sm rounded-3xl p-7 sm:p-8">
         <div className="flex flex-col items-center text-center">
           <div className="animate-gentle-bob">
-            <ZankaLogo className="h-16 w-16 drop-shadow-md" />
+            <ZankaLogo size={72} showText={false} />
           </div>
 
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#0f172a]">

@@ -10,12 +10,9 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 transition-opacity hover:opacity-90"
+          className="inline-flex items-center transition-opacity hover:opacity-90"
         >
-          <ZankaLogo className="h-9 w-9 shrink-0 drop-shadow-sm" />
-          <span className="text-[18px] font-extrabold tracking-tight text-[#0f172a]">
-            Zanka Mail
-          </span>
+          <ZankaLogo size={34} />
         </Link>
 
         <Link
