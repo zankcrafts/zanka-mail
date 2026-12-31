@@ -66,6 +66,7 @@ export function TempMailApp() {
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [accessMode, setAccessMode] = useState<"public" | "private">("private");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authEnabled, setAuthEnabled] = useState(false);
@@ -291,6 +292,13 @@ export function TempMailApp() {
   }, [ready, email, notify]);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       if (copiedTimerRef.current) window.clearTimeout(copiedTimerRef.current);
@@ -334,7 +342,7 @@ export function TempMailApp() {
     const ok = await copyText(email);
     if (ok) {
       setCopiedEmail(true);
-      notify("Alamat email berhasil disalin");
+      notify("Alamat tersalin");
       if (copiedTimerRef.current) window.clearTimeout(copiedTimerRef.current);
       copiedTimerRef.current = window.setTimeout(() => {
         setCopiedEmail(false);
@@ -345,7 +353,7 @@ export function TempMailApp() {
   const handleCopyOtp = useCallback(
     async (otp: string) => {
       const ok = await copyText(otp);
-      if (ok) notify(`Kode OTP ${otp} disalin`);
+      if (ok) notify("Kode OTP tersalin");
     },
     [notify]
   );
@@ -519,52 +527,50 @@ export function TempMailApp() {
 
   return (
     <div className="glacier-dark-bg relative flex min-h-[100dvh] w-full flex-col text-slate-100">
-      {/* Soft floating dark glacier orbs & translucent glass bubbles */}
+      {/* Layer 1: Calm dark glacier background with 3 subtle corner orbs */}
       <div
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         aria-hidden="true"
       >
         <div
-          className="absolute -left-24 -top-20 h-96 w-96 animate-[glacier-orb-float_12s_ease-in-out_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          className="absolute -left-32 -top-28 h-[30rem] w-[30rem] animate-[glacier-orb-float_16s_ease-in-out_infinite] rounded-full blur-3xl motion-reduce:animate-none"
           style={{
             background:
-              "radial-gradient(circle, rgba(56,189,248,0.16) 0%, transparent 70%)",
+              "radial-gradient(circle, rgba(56,189,248,0.13) 0%, transparent 70%)",
           }}
         />
         <div
-          className="absolute -right-28 top-16 h-[28rem] w-[28rem] animate-[glacier-orb-float_14s_ease-in-out_-3s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          className="absolute -bottom-32 -right-28 h-[32rem] w-[32rem] animate-[glacier-orb-float_18s_ease-in-out_-5s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
           style={{
             background:
-              "radial-gradient(circle, rgba(125,211,252,0.12) 0%, transparent 70%)",
+              "radial-gradient(circle, rgba(14,165,233,0.11) 0%, transparent 70%)",
           }}
         />
         <div
-          className="absolute bottom-[-5rem] left-1/3 h-96 w-96 animate-[glacier-orb-float_16s_ease-in-out_-6s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(14,165,233,0.14) 0%, transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute -bottom-16 right-1/4 h-80 w-80 animate-[glacier-orb-float_15s_ease-in-out_-2s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          className="absolute -right-20 -top-20 h-[22rem] w-[22rem] animate-[glacier-orb-float_15s_ease-in-out_-2s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
           style={{
             background:
               "radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 70%)",
           }}
         />
-
-        {/* Crisp translucent glass bubbles */}
-        <div className="absolute left-[14%] top-[28%] h-36 w-36 animate-[glacier-orb-float_13s_ease-in-out_-1s_infinite] rounded-full border border-sky-200/20 bg-sky-300/[0.04] backdrop-blur-md motion-reduce:animate-none" />
-        <div className="absolute bottom-[18%] right-[12%] h-24 w-24 animate-[glacier-orb-float_11s_ease-in-out_-4s_infinite] rounded-full border border-sky-200/20 bg-sky-300/[0.04] backdrop-blur-md motion-reduce:animate-none" />
-        <div className="absolute right-[34%] top-[14%] h-14 w-14 animate-[glacier-orb-float_10s_ease-in-out_-2.5s_infinite] rounded-full border border-sky-200/20 bg-sky-300/[0.04] backdrop-blur-md motion-reduce:animate-none" />
       </div>
 
-      {/* Dark Glass Header */}
-      <header className="glacier-dark-header sticky top-0 z-30">
+      {/* Subtle anti-banding noise overlay */}
+      <div
+        aria-hidden="true"
+        className="glacier-noise pointer-events-none fixed inset-0 z-0 opacity-[0.025]"
+      />
+
+      {/* Sticky Dark Glass Header */}
+      <header
+        className={`sticky top-0 z-30 transition-colors duration-200 ${
+          scrolled ? "glacier-dark-header" : "glacier-dark-header-top"
+        }`}
+      >
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-90"
+            className="inline-flex shrink-0 items-center overflow-visible whitespace-nowrap transition-opacity hover:opacity-90"
           >
             <ZankaLogo size={34} />
           </Link>
@@ -582,11 +588,11 @@ export function TempMailApp() {
                       : "Klik untuk mengunci mode Privat"
                     : "Masuk untuk mengubah mode akses"
                 }
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-sky-200/15 bg-white/[0.06] px-2.5 text-xs font-semibold text-slate-100 transition-all hover:bg-sky-400/15 disabled:opacity-60 sm:px-3"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/[0.08] disabled:opacity-60 sm:px-3"
               >
                 {accessMode === "private" ? (
                   <>
-                    <Lock className="h-3.5 w-3.5 text-sky-300" />
+                    <Lock className="h-3.5 w-3.5 text-slate-300" />
                     <span className="hidden sm:inline">Privat</span>
                   </>
                 ) : (
@@ -604,15 +610,15 @@ export function TempMailApp() {
                 onClick={() => void handleLogout()}
                 title="Keluar"
                 aria-label="Keluar"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-sky-200/15 bg-white/[0.06] text-slate-300 transition-all hover:border-rose-400/35 hover:bg-rose-500/15 hover:text-rose-300"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-slate-300 transition-colors hover:border-rose-400/30 hover:bg-rose-500/15 hover:text-rose-300"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
             )}
 
-            <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 text-xs font-semibold text-emerald-300 sm:px-3">
+            <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 text-xs font-semibold text-emerald-300 sm:px-3">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
               <span>Aktif</span>
@@ -676,7 +682,7 @@ export function TempMailApp() {
           onClick={() => setMobileModalOpen(false)}
         >
           <div
-            className="animate-slide-up mt-8 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-3xl border-t border-sky-200/20 bg-[#09182b] shadow-2xl"
+            className="animate-slide-up mt-8 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-3xl border-t border-white/[0.1] bg-[#09182b] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <TeduhReader

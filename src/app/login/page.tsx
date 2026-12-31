@@ -51,27 +51,32 @@ export default function LoginPage() {
 
   return (
     <div className="glacier-dark-bg relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 py-10">
-      {/* Dark glacier orbs & glass bubbles */}
+      {/* Calm dark glacier corner orbs */}
       <div
         className="pointer-events-none fixed inset-0 overflow-hidden"
         aria-hidden="true"
       >
         <div
-          className="absolute -left-24 -top-20 h-96 w-96 animate-[glacier-orb-float_12s_ease-in-out_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          className="absolute -left-28 -top-24 h-[28rem] w-[28rem] animate-[glacier-orb-float_16s_ease-in-out_infinite] rounded-full blur-3xl motion-reduce:animate-none"
           style={{
             background:
-              "radial-gradient(circle, rgba(56,189,248,0.18) 0%, transparent 70%)",
+              "radial-gradient(circle, rgba(56,189,248,0.13) 0%, transparent 70%)",
           }}
         />
         <div
-          className="absolute -right-28 bottom-0 h-96 w-96 animate-[glacier-orb-float_15s_ease-in-out_-4s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
+          className="absolute -bottom-28 -right-24 h-[28rem] w-[28rem] animate-[glacier-orb-float_18s_ease-in-out_-4s_infinite] rounded-full blur-3xl motion-reduce:animate-none"
           style={{
             background:
-              "radial-gradient(circle, rgba(99,102,241,0.14) 0%, transparent 70%)",
+              "radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 70%)",
           }}
         />
-        <div className="absolute left-[22%] top-[24%] h-28 w-28 animate-[glacier-orb-float_13s_ease-in-out_-2s_infinite] rounded-full border border-sky-200/20 bg-sky-300/[0.04] backdrop-blur-md motion-reduce:animate-none" />
       </div>
+
+      {/* Subtle anti-banding noise overlay */}
+      <div
+        aria-hidden="true"
+        className="glacier-noise pointer-events-none fixed inset-0 z-0 opacity-[0.025]"
+      />
 
       <div className="glacier-dark-glass relative z-10 w-full max-w-sm rounded-3xl p-7 sm:p-8">
         <div className="flex flex-col items-center text-center">
@@ -109,7 +114,7 @@ export default function LoginPage() {
                 placeholder="Masukkan kata sandi..."
                 autoFocus
                 autoComplete="current-password"
-                className="h-11 w-full rounded-2xl border border-sky-200/20 bg-slate-950/60 pl-4 pr-11 text-sm font-medium text-sky-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] pl-4 pr-11 text-sm font-medium text-slate-50 placeholder:text-slate-500 focus:border-white/[0.2] focus:outline-none"
               />
               <button
                 type="button"
@@ -140,7 +145,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading || !password.trim()}
-            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-400 text-sm font-semibold text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.28)] transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-sm font-semibold text-slate-950 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),0_8px_24px_rgba(56,189,248,0.22)] transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
           >
             <LogIn className="h-4 w-4" />
             <span>{loading ? "Memeriksa..." : "Masuk"}</span>

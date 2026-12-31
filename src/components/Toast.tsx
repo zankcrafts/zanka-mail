@@ -16,7 +16,7 @@ export function Toast({ toast }: { toast: ToastState | null }) {
     <div
       role="status"
       aria-live="polite"
-      className="animate-toast-in pointer-events-none fixed bottom-6 left-1/2 z-[60] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-sky-200/20 bg-slate-900/90 px-4 py-2.5 text-xs font-semibold text-slate-100 shadow-[0_14px_34px_-10px_rgba(2,132,199,0.35)] backdrop-blur-xl"
+      className="animate-toast-in pointer-events-none fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-white/[0.1] bg-slate-900/85 px-4 py-2 text-xs font-semibold text-slate-100 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_14px_34px_-10px_rgba(2,8,23,0.6)] backdrop-blur-xl motion-reduce:animate-none"
     >
       {isSuccess ? (
         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
