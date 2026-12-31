@@ -2,14 +2,16 @@ import { useId } from "react";
 
 interface ZankaLogoProps {
   className?: string;
-  glow?: boolean;
 }
 
-export function ZankaLogo({ className = "h-6 w-6", glow = true }: ZankaLogoProps) {
+/**
+ * Glacier glass envelope bubble logo mark.
+ */
+export function ZankaLogo({ className = "h-9 w-9" }: ZankaLogoProps) {
   const uid = useId().replace(/:/g, "");
-  const gradId = `zanka-grad-${uid}`;
-  const boltGradId = `zanka-bolt-${uid}`;
-  const glowId = `zanka-glow-${uid}`;
+  const bubbleGrad = `glacier-bubble-${uid}`;
+  const envGrad = `glacier-env-${uid}`;
+  const sheenGrad = `glacier-sheen-${uid}`;
 
   return (
     <svg
@@ -21,72 +23,85 @@ export function ZankaLogo({ className = "h-6 w-6", glow = true }: ZankaLogoProps
     >
       <defs>
         <linearGradient
-          id={gradId}
+          id={bubbleGrad}
           x1="8"
-          y1="8"
+          y1="6"
           x2="56"
-          y2="56"
+          y2="58"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="55%" stopColor="#7c7cf8" />
-          <stop offset="100%" stopColor="#a855f7" />
+          <stop offset="0%" stopColor="#e0f2fe" />
+          <stop offset="50%" stopColor="#7dd3fc" />
+          <stop offset="100%" stopColor="#0284c7" />
         </linearGradient>
         <linearGradient
-          id={boltGradId}
-          x1="18"
-          y1="14"
-          x2="46"
-          y2="50"
+          id={envGrad}
+          x1="16"
+          y1="20"
+          x2="48"
+          y2="46"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#7dd3fc" />
-          <stop offset="100%" stopColor="#c084fc" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#e0f2fe" />
         </linearGradient>
-        <filter id={glowId} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="2.8" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+        <linearGradient
+          id={sheenGrad}
+          x1="18"
+          y1="8"
+          x2="38"
+          y2="28"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
       </defs>
 
-      {/* Crisp geometric envelope outer frame */}
-      <rect
-        x="6"
-        y="12"
-        width="52"
-        height="40"
+      {/* Main frosted ice bubble */}
+      <circle cx="32" cy="32" r="27" fill={`url(#${bubbleGrad})`} />
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        stroke="white"
+        strokeOpacity="0.8"
+        strokeWidth="1.8"
+      />
+
+      {/* Glossy top-left glass reflection */}
+      <ellipse
+        cx="23"
+        cy="17"
         rx="11"
-        fill="#0f1320"
-        stroke={`url(#${gradId})`}
+        ry="5.5"
+        transform="rotate(-22 23 17)"
+        fill={`url(#${sheenGrad})`}
+      />
+
+      {/* Crisp floating envelope inside bubble */}
+      <rect
+        x="16"
+        y="22"
+        width="32"
+        height="22"
+        rx="6"
+        fill={`url(#${envGrad})`}
+        stroke="#0284c7"
+        strokeOpacity="0.18"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M19 25.5L32 35L45 25.5"
+        stroke="#0284c7"
         strokeWidth="2.8"
-        filter={glow ? `url(#${glowId})` : undefined}
-      />
-
-      {/* Subtle top envelope flap fold */}
-      <path
-        d="M11 19L32 33L53 19"
-        stroke={`url(#${gradId})`}
-        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
-        opacity="0.38"
       />
 
-      {/* Sharp geometric Z fused with lightning bolt diagonal */}
-      <path
-        d="M21 23H43L30.5 34.5L36.5 35.5L21 44H43"
-        stroke={`url(#${boltGradId})`}
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        filter={glow ? `url(#${glowId})` : undefined}
-      />
-
-      {/* Emerald live spark accent */}
-      <circle cx="48" cy="18" r="2.6" fill="#4ade80" />
+      {/* Tiny accent ice bubble */}
+      <circle cx="51" cy="14" r="4.5" fill="#bae6fd" fillOpacity="0.95" />
+      <circle cx="51" cy="14" r="4" stroke="white" strokeOpacity="0.9" strokeWidth="1" />
     </svg>
   );
 }

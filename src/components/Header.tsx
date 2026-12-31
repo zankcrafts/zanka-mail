@@ -6,28 +6,26 @@ import { ZankaLogo } from "./ZankaLogo";
 
 export function Header() {
   return (
-    <header className="glass-bar sticky top-0 z-30 flex h-13 items-center justify-between border-b border-white/10 px-4">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 transition-opacity hover:opacity-90"
-      >
-        <ZankaLogo className="h-7 w-7 shrink-0" />
-        <span className="inline-flex items-center font-mono text-[14px] font-bold tracking-[0.08em] text-ide-fg">
-          <span>ZANKA</span>
-          <span className="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]" />
-          <span className="bg-gradient-to-r from-sky-400 to-purple-400 bg-clip-text text-transparent">
-            MAIL
+    <header className="glacier-header sticky top-0 z-30">
+      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 transition-opacity hover:opacity-90"
+        >
+          <ZankaLogo className="h-9 w-9 shrink-0 drop-shadow-sm" />
+          <span className="text-[18px] font-extrabold tracking-tight text-[#0f172a]">
+            Zanka Mail
           </span>
-        </span>
-      </Link>
+        </Link>
 
-      <Link
-        href="/"
-        className="ide-btn-glow inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-cyan transition-all hover:border-ide-cyan/50 hover:bg-ide-elevated"
-      >
-        <ArrowLeft className="h-3 w-3" />
-        <span>Inbox</span>
-      </Link>
+        <Link
+          href="/"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/90 bg-white/80 px-4 text-xs font-semibold text-sky-700 shadow-sm transition-all hover:bg-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Kembali</span>
+        </Link>
+      </div>
     </header>
   );
 }

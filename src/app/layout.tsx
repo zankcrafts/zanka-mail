@@ -5,19 +5,19 @@ import "./globals.css";
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "ZANKA.MAIL — Realtime Temp Mail",
+  title: "Zanka Mail — Email Sementara Cepat & Bersih",
   description:
-    "Realtime temporary email client powered by Cloudflare Email Routing & Supabase.",
+    "Layanan email sementara yang cerah, bersih, dan otomatis menerima pesan serta kode OTP secara langsung.",
 };
 
 export default function RootLayout({
@@ -28,9 +28,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-ide-bg text-ide-fg selection:bg-ide-purple/30 selection:text-ide-cyan">
+      <body className="min-h-full bg-[#f0f9ff] text-slate-900 selection:bg-sky-200 selection:text-sky-950">
         {children}
       </body>
     </html>

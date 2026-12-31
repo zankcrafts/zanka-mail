@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, LogIn, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, LogIn } from "lucide-react";
 import { ZankaLogo } from "@/components/ZankaLogo";
 
 export default function LoginPage() {
@@ -29,7 +29,7 @@ export default function LoginPage() {
       const data = (await res.json().catch(() => ({}))) as { error?: string };
 
       if (!res.ok) {
-        setError(data.error || "Password salah.");
+        setError(data.error || "Kata sandi salah.");
         setLoading(false);
         return;
       }
@@ -50,103 +50,90 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="liquid-bg flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 py-10">
+    <div className="glacier-bg relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 py-10">
+      {/* Soft floating glacier bubbles */}
       <div
         className="pointer-events-none fixed inset-0 overflow-hidden"
         aria-hidden="true"
       >
-        <div className="aurora-orb-cyan absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/20 blur-[110px]" />
-        <div className="aurora-orb-purple absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-purple-500/22 blur-[125px]" />
-        <div className="aurora-orb-cyan absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-pink-500/14 blur-[115px]" />
+        <div className="animate-bubble-1 absolute -left-20 -top-16 h-80 w-80 rounded-full bg-[#bae6fd]/50 blur-3xl" />
+        <div className="animate-bubble-2 absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#7dd3fc]/40 blur-3xl" />
+        <div className="animate-bubble-3 absolute left-1/3 top-1/3 h-40 w-40 rounded-full border border-white/70 bg-white/30" />
       </div>
-      <div className="relative z-10 w-full max-w-sm">
-        <div className="ide-gradient-border">
-          <div className="ide-email-card p-6 sm:p-7">
-            <div className="flex flex-col items-center text-center">
-              <div className="relative">
-                <div className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-sky-400/20 via-purple-500/15 to-transparent blur-xl" />
-                <ZankaLogo className="relative h-14 w-14" />
-              </div>
 
-              <h1 className="mt-4 inline-flex items-center font-mono text-lg font-bold tracking-[0.08em] text-ide-fg">
-                <span>ZANKA</span>
-                <span className="mx-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]" />
-                <span className="bg-gradient-to-r from-sky-400 to-purple-400 bg-clip-text text-transparent">
-                  MAIL
-                </span>
-              </h1>
+      <div className="glacier-glass relative z-10 w-full max-w-sm rounded-3xl p-7 sm:p-8">
+        <div className="flex flex-col items-center text-center">
+          <div className="animate-gentle-bob">
+            <ZankaLogo className="h-16 w-16 drop-shadow-md" />
+          </div>
 
-              <p className="mt-1.5 font-mono text-[11.5px] text-ide-comment">
-                {`// Private workspace — enter password`}
-              </p>
-            </div>
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#0f172a]">
+            Zanka Mail
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Masukkan kata sandi untuk membuka kotak masuk pribadi.
+          </p>
+        </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-              <div>
-                <label
-                  htmlFor="login-password"
-                  className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] font-medium text-ide-purple"
-                >
-                  <Lock className="h-3 w-3" />
-                  <span>APP_PASSWORD</span>
-                </label>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div>
+            <label
+              htmlFor="login-password"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+            >
+              <Lock className="h-3.5 w-3.5 text-sky-600" />
+              <span>Kata Sandi</span>
+            </label>
 
-                <div className="relative">
-                  <input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (error) setError(null);
-                    }}
-                    placeholder="Masukkan password..."
-                    autoFocus
-                    autoComplete="current-password"
-                    className="h-11 w-full rounded-xl border border-ide-border bg-ide-bg pl-3.5 pr-10 font-mono text-sm text-ide-cyan placeholder:font-sans placeholder:text-ide-comment/70 focus:border-ide-cyan focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? "Sembunyikan password" : "Lihat password"
-                    }
-                    className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-ide-comment transition-colors hover:bg-ide-elevated hover:text-ide-fg"
-                  >
-                    {showPassword ? (
-                      <Eye className="h-4 w-4" />
-                    ) : (
-                      <EyeOff className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-ide-pink/35 bg-ide-pink/12 px-3 py-2 font-mono text-xs text-ide-pink"
-                >
-                  {error}
-                </p>
-              )}
-
+            <div className="relative">
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (error) setError(null);
+                }}
+                placeholder="Masukkan kata sandi..."
+                autoFocus
+                autoComplete="current-password"
+                className="h-11 w-full rounded-2xl border border-sky-200 bg-white/85 pl-4 pr-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              />
               <button
-                type="submit"
-                disabled={loading || !password.trim()}
-                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 font-mono text-xs font-bold tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(124,124,248,0.65)] transition-all hover:opacity-92 active:scale-[0.99] disabled:opacity-50"
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={
+                  showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"
+                }
+                className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-sky-50 hover:text-sky-700"
               >
-                <LogIn className="h-4 w-4" />
-                <span>{loading ? "VERIFYING..." : "UNLOCK"}</span>
+                {showPassword ? (
+                  <Eye className="h-4 w-4" />
+                ) : (
+                  <EyeOff className="h-4 w-4" />
+                )}
               </button>
-            </form>
-
-            <div className="mt-5 flex items-center justify-center gap-1.5 font-mono text-[10.5px] text-ide-comment">
-              <ShieldCheck className="h-3.5 w-3.5 text-ide-green" />
-              <span>API /api/v1/* tetap aktif via x-api-key</span>
             </div>
           </div>
-        </div>
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-2xl border border-rose-200 bg-rose-50/90 px-3.5 py-2.5 text-xs font-medium text-rose-600"
+            >
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading || !password.trim()}
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-sky-600 text-sm font-semibold text-white shadow-md shadow-sky-200/80 transition-all hover:bg-sky-700 active:scale-[0.99] disabled:opacity-50"
+          >
+            <LogIn className="h-4 w-4" />
+            <span>{loading ? "Memeriksa..." : "Masuk"}</span>
+          </button>
+        </form>
       </div>
     </div>
   );

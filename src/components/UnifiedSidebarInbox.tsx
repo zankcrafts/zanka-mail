@@ -14,12 +14,12 @@ import {
   Clock,
   Copy,
   Globe,
-  Lock,
+  MailOpen,
   Pencil,
   QrCode,
   RefreshCw,
+  ShieldCheck,
   Shuffle,
-  Terminal,
   Trash2,
   X,
 } from "lucide-react";
@@ -61,24 +61,24 @@ interface UnifiedSidebarInboxProps {
 }
 
 const FILTERS: { id: InboxFilter; label: string }[] = [
-  { id: "all", label: "all" },
-  { id: "otp", label: "otp" },
-  { id: "recent", label: "latest" },
+  { id: "all", label: "Semua" },
+  { id: "otp", label: "Kode OTP" },
+  { id: "recent", label: "Terbaru" },
 ];
 
-const IDE_AVATAR_TONES = [
-  "bg-ide-purple/18 text-ide-purple ring-1 ring-ide-purple/30",
-  "bg-ide-cyan/15 text-ide-cyan ring-1 ring-ide-cyan/30",
-  "bg-ide-amber/15 text-ide-amber ring-1 ring-ide-amber/30",
-  "bg-ide-green/15 text-ide-green ring-1 ring-ide-green/30",
+const ICE_AVATAR_TONES = [
+  "bg-gradient-to-br from-sky-100 to-sky-200/80 text-sky-700 ring-1 ring-white/90",
+  "bg-gradient-to-br from-cyan-100 to-cyan-200/80 text-cyan-800 ring-1 ring-white/90",
+  "bg-gradient-to-br from-blue-100 to-indigo-100 text-indigo-700 ring-1 ring-white/90",
+  "bg-gradient-to-br from-teal-100 to-emerald-100 text-teal-700 ring-1 ring-white/90",
 ];
 
-function getIdeAvatarTone(name: string): string {
+function getIceAvatarTone(name: string): string {
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return IDE_AVATAR_TONES[Math.abs(hash) % IDE_AVATAR_TONES.length];
+  return ICE_AVATAR_TONES[Math.abs(hash) % ICE_AVATAR_TONES.length];
 }
 
 export function UnifiedSidebarInbox({
@@ -161,7 +161,7 @@ export function UnifiedSidebarInbox({
 
     if (parsed.matchedDomain) {
       setCustomDomain(parsed.domain);
-      onNotify(`@${parsed.domain}`, "info");
+      onNotify(`Domain @${parsed.domain} dipilih`, "info");
     }
   };
 
@@ -181,7 +181,7 @@ export function UnifiedSidebarInbox({
     event.preventDefault();
     const cleaned = sanitizeUsername(customInput);
     if (cleaned.length < 3) {
-      onNotify("Min. 3 karakter", "info");
+      onNotify("Nama pengguna minimal 3 karakter", "info");
       return;
     }
     onApplyCustom(cleaned, customDomain);
@@ -202,486 +202,447 @@ export function UnifiedSidebarInbox({
   };
 
   return (
-    <aside className="glass-panel flex min-h-0 flex-1 flex-col lg:h-full lg:w-[410px] lg:flex-none lg:border-r lg:border-white/10">
-      {/* Active Email Block (Liquid Glass Card) */}
-      <div className="shrink-0 border-b border-white/10 p-4">
-        <div ref={qrRef} className="relative">
-          <div className="ide-gradient-border">
-            <div className="ide-email-card p-4">
-            {/* Syntax Header */}
-            <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-              <span>
-                <span className="text-ide-purple">const</span>{" "}
-                <span className="text-ide-fg">inbox</span>{" "}
-                <span className="text-ide-comment">=</span>
-              </span>
-              <span className="text-[10.5px] text-ide-comment">
-                {`// active`}
-              </span>
-            </div>
+    <section className="flex w-full flex-col gap-4 lg:h-full lg:w-[430px] lg:shrink-0">
+      {/* Active Email Glass Capsule */}
+      <div ref={qrRef} className="relative shrink-0">
+        <div className="glacier-capsule rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-sky-700">
+              Alamat email sementara
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowQr((prev) => !prev)}
+              disabled={!ready}
+              title="Tampilkan kode QR"
+              aria-label="Tampilkan kode QR"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/75 text-sky-700 shadow-sm transition-all hover:bg-white hover:text-sky-600 disabled:opacity-50"
+            >
+              <QrCode className="h-4 w-4" />
+            </button>
+          </div>
 
-            {/* Full-width single-line Cyan email */}
-            <div className="mt-1.5 min-w-0">
-              {ready ? (
-                <button
-                  type="button"
-                  onClick={onCopy}
-                  title={email}
-                  className="neon-text-cyan block w-full cursor-pointer truncate text-left font-mono text-[14px] font-semibold tracking-tight text-ide-cyan transition-opacity hover:opacity-85"
-                >
-                  &ldquo;{username}
-                  <span className="text-ide-purple">@{domain}</span>&rdquo;
-                </button>
+          {/* Active Email Display */}
+          <button
+            type="button"
+            onClick={onCopy}
+            disabled={!ready}
+            title="Klik untuk menyalin alamat email"
+            className="mt-2.5 block w-full cursor-pointer rounded-2xl border border-sky-200/80 bg-white/80 px-4 py-3 text-left transition-all hover:border-sky-300 hover:bg-white active:scale-[0.995] disabled:opacity-60"
+          >
+            {ready ? (
+              <span className="block truncate text-[16px] font-bold tracking-tight text-slate-900 sm:text-[17px]">
+                <span>{username}</span>
+                <span className="text-sky-600">@{domain}</span>
+              </span>
+            ) : (
+              <span className="block h-6 w-52 animate-pulse rounded-lg bg-sky-100" />
+            )}
+          </button>
+
+          {/* Domain Selector */}
+          <div className="relative mt-3">
+            <Globe className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-sky-500" />
+            <select
+              value={domain}
+              disabled={!ready || loadingDomains}
+              aria-label="Pilih domain email"
+              onChange={(e) => onChangeDomain(e.target.value)}
+              className="h-10 w-full cursor-pointer appearance-none rounded-2xl border border-white/90 bg-white/75 pl-10 pr-9 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-white focus:border-sky-400 focus:outline-none disabled:cursor-wait disabled:opacity-60"
+            >
+              {loadingDomains ? (
+                <option value={domain}>Memuat domain...</option>
               ) : (
-                <div className="h-5 w-52 animate-pulse rounded bg-ide-elevated" />
+                domains.map((d) => (
+                  <option key={d} value={d}>
+                    @{d}
+                  </option>
+                ))
               )}
-            </div>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          </div>
 
-            {/* Domain Dropdown + QR + Copy */}
-            <div className="mt-3 flex items-center gap-1.5">
-              <div className="relative min-w-0 flex-1">
-                <Globe className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-ide-cyan" />
-                <select
-                  value={domain}
-                  disabled={!ready || loadingDomains}
-                  aria-label="Pilih domain"
-                  onChange={(e) => onChangeDomain(e.target.value)}
-                  className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-ide-border bg-ide-bg pl-8 pr-7 font-mono text-[11.5px] font-medium text-ide-fg transition-colors hover:border-ide-cyan/50 focus:border-ide-cyan focus:outline-none disabled:cursor-wait disabled:opacity-60"
-                >
-                  {loadingDomains ? (
-                    <option value={domain} className="bg-ide-panel text-ide-comment">
-                      memuat domain...
-                    </option>
-                  ) : (
-                    domains.map((d) => (
-                      <option
-                        key={d}
-                        value={d}
-                        className="bg-ide-panel text-ide-fg"
-                      >
-                        @{d}
-                      </option>
-                    ))
-                  )}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-ide-comment" />
-              </div>
+          {/* Primary Action Buttons: Salin, Segarkan, Alamat Baru */}
+          <div className="mt-3.5 grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={onCopy}
+              disabled={!ready}
+              className={`inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 sm:text-[13px] ${
+                copied
+                  ? "animate-copy-pop bg-emerald-500 text-white shadow-md shadow-emerald-200"
+                  : "bg-sky-600 text-white shadow-md shadow-sky-200/80 hover:bg-sky-700"
+              }`}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 shrink-0" />
+                  <span>Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4 shrink-0" />
+                  <span>Salin</span>
+                </>
+              )}
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setShowQr((prev) => !prev)}
-                disabled={!ready}
-                title="QR Code"
-                aria-label="QR Code"
-                className="ide-btn-glow inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-ide-border bg-ide-bg text-ide-purple transition-all hover:border-ide-purple/60 hover:bg-ide-elevated disabled:opacity-50"
-              >
-                <QrCode className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onCopy}
-                disabled={!ready}
-                title="Salin Email"
-                aria-label="Salin Email"
-                className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 font-mono text-[11px] font-bold transition-all active:scale-95 disabled:opacity-50 ${
-                  copied
-                    ? "animate-copy-pop bg-ide-green text-ide-bg shadow-[0_0_20px_-4px_rgba(158,206,106,0.75)]"
-                    : "border border-ide-green/50 bg-ide-green/18 text-ide-green hover:bg-ide-green/28 hover:shadow-[0_0_18px_-5px_rgba(158,206,106,0.55)]"
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={refreshing}
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-white/90 bg-white/80 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700 active:scale-95 disabled:opacity-60 sm:text-[13px]"
+            >
+              <RefreshCw
+                className={`h-4 w-4 shrink-0 text-sky-600 ${
+                  refreshing ? "animate-spin" : ""
                 }`}
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    <span>COPIED</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>COPY</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+              />
+              <span>Segarkan</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onRandomize}
+              disabled={!ready}
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-white/90 bg-white/80 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700 active:scale-95 disabled:opacity-50 sm:text-[13px]"
+            >
+              <Shuffle className="h-4 w-4 shrink-0 text-sky-600" />
+              <span>Alamat Baru</span>
+            </button>
           </div>
 
-          {/* Mini QR Code Popover */}
-          {showQr && (
-            <div className="animate-modal-in absolute left-0 right-0 top-[calc(100%+8px)] z-30 rounded-xl border border-ide-border bg-ide-elevated p-4 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.75)]">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="font-mono text-xs font-semibold text-ide-purple">
-                  qr.encode(email)
-                </span>
+          {/* Secondary Utility Pills: Ubah Nama & Riwayat */}
+          <div className="mt-2.5 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleCustom}
+              disabled={!ready}
+              aria-expanded={showCustom}
+              className={`inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-all disabled:opacity-50 ${
+                showCustom
+                  ? "border-sky-300 bg-sky-100 text-sky-800"
+                  : "border-white/80 bg-white/55 text-slate-600 hover:bg-white/90 hover:text-sky-700"
+              }`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Ubah Nama</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleHistory}
+              aria-expanded={showHistory}
+              className={`inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-all ${
+                showHistory
+                  ? "border-sky-300 bg-sky-100 text-sky-800"
+                  : "border-white/80 bg-white/55 text-slate-600 hover:bg-white/90 hover:text-sky-700"
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              <span>Riwayat</span>
+              <span className="rounded-full bg-sky-100 px-1.5 text-[11px] font-semibold text-sky-700">
+                {history.length}
+              </span>
+            </button>
+          </div>
+
+          {/* Inline Custom Username Form */}
+          {showCustom && (
+            <form
+              onSubmit={handleSubmit}
+              className="mt-3 space-y-2 rounded-2xl border border-sky-200/80 bg-white/85 p-3"
+            >
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={customInput}
+                  onChange={(e) => handleCustomChange(e.target.value)}
+                  onPaste={handleSmartPaste}
+                  placeholder="Nama pengguna atau tempel email..."
+                  autoFocus
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-sky-200 bg-sky-50/50 px-3 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+                />
                 <button
                   type="button"
-                  onClick={() => setShowQr(false)}
-                  aria-label="Tutup QR"
-                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-ide-comment hover:bg-ide-bg hover:text-ide-pink"
+                  onClick={() => setShowCustom(false)}
+                  aria-label="Tutup form"
+                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-400 hover:bg-sky-50 hover:text-slate-600"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="flex justify-center rounded-lg border border-ide-border bg-white p-3">
-                <QRCodeSVG
-                  value={`mailto:${email}`}
-                  size={152}
-                  level="M"
-                  fgColor="#1a1b26"
-                  bgColor="#FFFFFF"
-                />
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={customDomain}
+                  onChange={(e) => setCustomDomain(e.target.value)}
+                  disabled={loadingDomains}
+                  aria-label="Domain kustom"
+                  className="h-9 min-w-0 flex-1 cursor-pointer rounded-xl border border-sky-200 bg-sky-50/50 px-2.5 text-xs font-medium text-slate-700 focus:border-sky-400 focus:bg-white focus:outline-none disabled:opacity-60"
+                >
+                  {domains.map((d) => (
+                    <option key={d} value={d}>
+                      @{d}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="h-9 cursor-pointer rounded-xl bg-sky-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-sky-700"
+                >
+                  Simpan
+                </button>
               </div>
-              <p className="mt-2.5 truncate text-center font-mono text-[10.5px] text-ide-cyan">
-                {email}
-              </p>
+            </form>
+          )}
+
+          {/* Collapsible Session History */}
+          {showHistory && (
+            <div className="mt-3 rounded-2xl border border-sky-200/80 bg-white/85 p-3">
+              <div className="mb-2 flex items-center justify-between px-1">
+                <span className="text-xs font-semibold text-slate-700">
+                  Riwayat Alamat
+                </span>
+                {history.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={onClearHistory}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-rose-500 hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span>Hapus Semua</span>
+                  </button>
+                )}
+              </div>
+              <ul className="max-h-40 space-y-1 overflow-y-auto">
+                {history.map((item) => {
+                  const isActive = item === email;
+                  return (
+                    <li key={item}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectHistory(item);
+                          setShowHistory(false);
+                        }}
+                        className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors ${
+                          isActive
+                            ? "bg-sky-100/90 text-sky-800"
+                            : "text-slate-600 hover:bg-sky-50 hover:text-slate-900"
+                        }`}
+                      >
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${
+                            isActive ? "bg-sky-500" : "bg-sky-200"
+                          }`}
+                        />
+                        <span className="min-w-0 flex-1 truncate">{item}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
         </div>
 
-        {/* Compact IDE Command Pills */}
-        <div className="mt-2.5 grid grid-cols-3 gap-1.5 font-mono">
-          <button
-            type="button"
-            onClick={onRandomize}
-            disabled={!ready}
-            title="Generate random email"
-            className="ide-btn-glow inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ide-border bg-ide-bg text-[11px] font-medium text-ide-purple transition-all hover:border-ide-purple/55 hover:bg-ide-elevated disabled:opacity-50"
-          >
-            <Shuffle className="h-3 w-3" />
-            <span>random()</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleCustom}
-            disabled={!ready}
-            aria-expanded={showCustom}
-            title="Custom username (smart paste)"
-            className={`ide-btn-glow inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-all disabled:opacity-50 ${
-              showCustom
-                ? "border-ide-cyan/60 bg-ide-cyan/18 text-ide-cyan"
-                : "border-ide-border bg-ide-bg text-ide-cyan hover:border-ide-cyan/55 hover:bg-ide-elevated"
-            }`}
-          >
-            <Pencil className="h-3 w-3" />
-            <span>custom()</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleHistory}
-            aria-expanded={showHistory}
-            title="Riwayat sesi"
-            className={`ide-btn-glow inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition-all ${
-              showHistory
-                ? "border-ide-amber/60 bg-ide-amber/18 text-ide-amber"
-                : "border-ide-border bg-ide-bg text-ide-amber hover:border-ide-amber/55 hover:bg-ide-elevated"
-            }`}
-          >
-            <Clock className="h-3 w-3" />
-            <span>history</span>
-            <span className="rounded bg-ide-elevated px-1 text-[10px] text-ide-fg">
-              {history.length}
-            </span>
-          </button>
-        </div>
-
-        {/* Inline Custom Username Form */}
-        {showCustom && (
-          <form
-            onSubmit={handleSubmit}
-            className="mt-2.5 space-y-2 rounded-xl border border-ide-cyan/30 bg-ide-bg p-2.5"
-          >
-            <div className="flex items-center gap-1.5">
-              <input
-                type="text"
-                value={customInput}
-                onChange={(e) => handleCustomChange(e.target.value)}
-                onPaste={handleSmartPaste}
-                placeholder="username / paste email"
-                autoFocus
-                className="h-8 min-w-0 flex-1 rounded-lg border border-ide-border bg-ide-panel px-2.5 font-mono text-[11.5px] text-ide-cyan placeholder:text-ide-comment focus:border-ide-cyan focus:outline-none"
-              />
+        {/* Floating QR Code Popover */}
+        {showQr && (
+          <div className="animate-modal-in absolute right-0 top-14 z-30 w-64 rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_20px_48px_-16px_rgba(2,132,199,0.28)] backdrop-blur-xl">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800">
+                Kode QR Alamat
+              </span>
               <button
                 type="button"
-                onClick={() => setShowCustom(false)}
-                aria-label="Tutup"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ide-comment hover:bg-ide-elevated hover:text-ide-pink"
+                onClick={() => setShowQr(false)}
+                aria-label="Tutup kode QR"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-sky-50 hover:text-slate-700"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex items-center gap-1.5">
-              <select
-                value={customDomain}
-                onChange={(e) => setCustomDomain(e.target.value)}
-                disabled={loadingDomains}
-                aria-label="Domain custom"
-                className="h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-ide-border bg-ide-panel px-2 font-mono text-[11px] text-ide-fg focus:border-ide-cyan focus:outline-none disabled:opacity-60"
-              >
-                {domains.map((d) => (
-                  <option key={d} value={d}>
-                    @{d}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="h-8 cursor-pointer rounded-lg bg-ide-purple px-3 font-mono text-[11px] font-semibold text-ide-bg transition-opacity hover:opacity-90"
-              >
-                Apply
-              </button>
+            <div className="flex justify-center rounded-2xl border border-sky-100 bg-white p-3">
+              <QRCodeSVG
+                value={`mailto:${email}`}
+                size={156}
+                level="M"
+                fgColor="#0f172a"
+                bgColor="#FFFFFF"
+              />
             </div>
-          </form>
-        )}
-
-        {/* Collapsible Session History */}
-        {showHistory && (
-          <div className="mt-2.5 rounded-xl border border-ide-border bg-ide-bg p-2.5">
-            <div className="mb-1.5 flex items-center justify-between px-1">
-              <span className="font-mono text-[10.5px] font-semibold text-ide-amber">
-                {`// session_history`}
-              </span>
-              {history.length > 1 && (
-                <button
-                  type="button"
-                  onClick={onClearHistory}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10.5px] text-ide-pink hover:bg-ide-pink/15"
-                >
-                  <Trash2 className="h-2.5 w-2.5" />
-                  <span>clear</span>
-                </button>
-              )}
-            </div>
-            <ul className="max-h-36 space-y-1 overflow-y-auto">
-              {history.map((item) => {
-                const isActive = item === email;
-                return (
-                  <li key={item}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectHistory(item);
-                        setShowHistory(false);
-                      }}
-                      className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left font-mono text-[11.5px] transition-colors ${
-                        isActive
-                          ? "border-l-2 border-ide-cyan bg-ide-elevated font-semibold text-ide-cyan"
-                          : "text-ide-comment hover:bg-ide-panel hover:text-ide-fg"
-                      }`}
-                    >
-                      <span className="min-w-0 flex-1 truncate">{item}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <p className="mt-2.5 truncate text-center text-[11px] font-medium text-slate-500">
+              {email}
+            </p>
           </div>
         )}
       </div>
 
-      {/* Unified Liquid Glass Inbox Log Section */}
-      <div className="flex min-h-0 flex-1 flex-col bg-white/[0.015]">
+      {/* Inbox Card Container */}
+      <div className="glacier-glass flex flex-1 flex-col rounded-3xl p-4 lg:min-h-0">
         {/* Inbox Header */}
-        <div className="shrink-0 border-b border-white/10 px-3.5 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-mono text-xs">
-              <Terminal className="h-3.5 w-3.5 text-ide-purple" />
-              <span className="font-semibold text-ide-green">GET</span>
-              <span className="text-ide-fg">/emails</span>
-              <span className="rounded bg-ide-elevated px-1.5 py-0.5 text-[10.5px] font-semibold text-ide-purple">
-                {totalCount}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              {totalCount > 0 && (
-                <button
-                  type="button"
-                  onClick={onClearInbox}
-                  title="Clear inbox"
-                  aria-label="Clear inbox"
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-ide-pink/80 transition-colors hover:bg-ide-pink/15 hover:text-ide-pink"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onRefresh}
-                disabled={refreshing}
-                title="Refresh"
-                aria-label="Refresh"
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-ide-border bg-ide-panel text-ide-cyan transition-colors hover:border-ide-cyan/50 hover:bg-ide-elevated disabled:opacity-60"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-2.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 font-mono">
-              {FILTERS.map((item) => {
-                const active = filter === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onFilterChange(item.id)}
-                    className={`cursor-pointer rounded-md px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
-                      active
-                        ? "bg-ide-purple/20 text-ide-purple ring-1 ring-ide-purple/40"
-                        : "text-ide-comment hover:bg-ide-elevated hover:text-ide-fg"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <span
-              className="inline-flex items-center gap-1.5 font-mono text-[10px] text-ide-green"
-              title="Supabase Realtime INSERT"
-            >
-              <span
-                className="inline-flex h-2.5 items-center gap-[2px]"
-                aria-hidden="true"
-              >
-                <span className="animate-wave-1 h-full w-[1.5px] rounded-full bg-ide-green" />
-                <span className="animate-wave-2 h-full w-[1.5px] rounded-full bg-ide-green" />
-                <span className="animate-wave-3 h-full w-[1.5px] rounded-full bg-ide-green" />
-                <span className="animate-wave-4 h-full w-[1.5px] rounded-full bg-ide-green" />
-              </span>
-              <span>realtime</span>
+        <div className="flex shrink-0 items-center justify-between gap-2 pb-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-bold tracking-tight text-slate-900">
+              Kotak Masuk
+            </h2>
+            <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-700">
+              {totalCount}
             </span>
           </div>
+
+          {totalCount > 0 && (
+            <button
+              type="button"
+              onClick={onClearInbox}
+              title="Kosongkan kotak masuk"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Kosongkan</span>
+            </button>
+          )}
         </div>
 
-        {/* Scrollable Log List */}
-        <div className="flex-1 overflow-y-auto pb-6 lg:pb-0">
+        {/* Filter Pills */}
+        <div className="mb-3 flex shrink-0 items-center gap-1.5">
+          {FILTERS.map((item) => {
+            const active = filter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onFilterChange(item.id)}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  active
+                    ? "bg-sky-600 text-white shadow-sm shadow-sky-200"
+                    : "bg-white/65 text-slate-600 hover:bg-white hover:text-sky-700"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Message List */}
+        <div className="flex-1 space-y-2.5 overflow-y-auto pr-0.5">
           {loadingInbox ? (
-            <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono lg:h-full">
-              <RefreshCw className="h-4 w-4 animate-spin text-ide-purple" />
-              <p className="text-xs text-ide-comment">
-                {`// Fetching packets from Supabase...`}
+            <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 px-4 py-10 text-center lg:h-full">
+              <RefreshCw className="h-5 w-5 animate-spin text-sky-500" />
+              <p className="text-sm font-medium text-slate-500">
+                Memuat pesan masuk...
               </p>
             </div>
           ) : totalCount === 0 ? (
-            <div className="flex min-h-[220px] flex-col items-center justify-center px-6 py-10 text-center font-mono lg:h-full">
-              <p className="max-w-[260px] text-xs leading-relaxed text-ide-comment">
-                {`// 0 emails received. Waiting for incoming packets...`}
+            <div className="flex min-h-[210px] flex-col items-center justify-center px-4 py-10 text-center lg:h-full">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/90 bg-gradient-to-br from-sky-100/90 to-white text-sky-500 shadow-md shadow-sky-200/50">
+                <MailOpen className="h-6 w-6" strokeWidth={1.7} />
+              </span>
+              <p className="mt-4 text-sm font-bold text-slate-800">
+                Belum ada email masuk
+              </p>
+              <p className="mt-1 max-w-[220px] text-xs leading-relaxed text-slate-500">
+                Pesan baru akan muncul otomatis di sini.
               </p>
             </div>
           ) : messages.length === 0 ? (
-            <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 px-6 py-10 text-center font-mono lg:h-full">
-              <p className="text-xs text-ide-comment">
-                {`// 0 matches for filter "${filter}"`}
+            <div className="flex min-h-[180px] flex-col items-center justify-center gap-2.5 px-4 py-10 text-center lg:h-full">
+              <p className="text-sm font-medium text-slate-500">
+                Tidak ada pesan pada filter ini.
               </p>
               <button
                 type="button"
                 onClick={() => onFilterChange("all")}
-                className="cursor-pointer rounded-md border border-ide-border bg-ide-panel px-2.5 py-1 text-[11px] text-ide-cyan hover:border-ide-cyan/50"
+                className="cursor-pointer rounded-full border border-sky-200 bg-white px-4 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
               >
-                reset_filter()
+                Lihat Semua
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-ide-border/80">
-              {messages.map((msg) => {
-                const otp = extractOtp(`${msg.subject}\n${msg.body}`);
-                const isSelected = msg.id === selectedId;
-                const avatarTone = getIdeAvatarTone(msg.fromName);
+            messages.map((msg) => {
+              const otp = extractOtp(`${msg.subject}\n${msg.body}`);
+              const isSelected = msg.id === selectedId;
+              const avatarTone = getIceAvatarTone(msg.fromName);
 
-                return (
-                  <li key={msg.id}>
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => onSelectMessage(msg.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onSelectMessage(msg.id);
-                        }
-                      }}
-                      className={`relative flex cursor-pointer items-start gap-3 border-l-2 px-3.5 py-3 transition-all ${
-                        isSelected
-                          ? "border-l-ide-cyan bg-white/[0.075] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                          : "border-l-transparent hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      {/* Green Unread Dot */}
-                      <span
-                        className={`mt-3.5 h-2 w-2 shrink-0 rounded-full ${
-                          msg.unread
-                            ? "bg-ide-green shadow-[0_0_8px_#9ece6a]"
-                            : "bg-transparent"
-                        }`}
-                      />
+              return (
+                <div
+                  key={msg.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onSelectMessage(msg.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectMessage(msg.id);
+                    }
+                  }}
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-all ${
+                    isSelected
+                      ? "border-sky-300 bg-white/95 shadow-md shadow-sky-200/50"
+                      : "border-white/80 bg-white/60 hover:border-sky-200 hover:bg-white/90"
+                  }`}
+                >
+                  {/* Ice Bubble Initial Avatar */}
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold shadow-sm ${avatarTone}`}
+                  >
+                    {getInitials(msg.fromName)}
+                  </span>
 
-                      {/* Syntax Initial Avatar */}
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold ${avatarTone}`}
-                      >
-                        {getInitials(msg.fromName)}
-                      </span>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span
-                            className={`truncate font-mono text-[12px] ${
-                              msg.unread
-                                ? "font-bold text-ide-amber"
-                                : "font-medium text-ide-amber/85"
-                            }`}
-                          >
-                            {msg.fromName}
-                          </span>
-                          <span className="shrink-0 font-mono text-[10.5px] text-ide-amber/70">
-                            {msg.receivedAt}
-                          </span>
-                        </div>
-
-                        <p
-                          className={`mt-0.5 truncate text-[12.5px] ${
-                            isSelected
-                              ? "font-medium text-ide-fg"
-                              : "text-ide-fg/85"
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        {msg.unread && (
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-sky-500" />
+                        )}
+                        <span
+                          className={`truncate text-sm ${
+                            msg.unread
+                              ? "font-bold text-slate-900"
+                              : "font-semibold text-slate-800"
                           }`}
                         >
-                          {msg.subject}
-                        </p>
-
-                        {otp && (
-                          <div className="mt-2">
-                            <button
-                              type="button"
-                              onClick={(e) => handleOtpClick(otp, msg.id, e)}
-                              title="Click to copy OTP"
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-ide-green/40 bg-ide-green/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-ide-green transition-colors hover:bg-ide-green/22"
-                            >
-                              {copiedOtpId === msg.id ? (
-                                <Check className="h-3 w-3" />
-                              ) : (
-                                <Lock className="h-3 w-3" />
-                              )}
-                              <span>OTP:</span>
-                              <span className="tracking-wider">{otp}</span>
-                            </button>
-                          </div>
-                        )}
+                          {msg.fromName}
+                        </span>
                       </div>
+                      <span className="shrink-0 text-[11px] font-medium text-slate-400">
+                        {msg.receivedAt}
+                      </span>
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
+
+                    <p className="mt-0.5 truncate text-[13px] font-medium text-slate-600">
+                      {msg.subject}
+                    </p>
+
+                    {otp && (
+                      <div className="mt-2">
+                        <button
+                          type="button"
+                          onClick={(e) => handleOtpClick(otp, msg.id, e)}
+                          title="Klik untuk menyalin kode OTP"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0284c7] px-3 py-1 text-[11px] font-semibold text-white shadow-sm shadow-sky-300/60 transition-all hover:bg-sky-700 active:scale-95"
+                        >
+                          {copiedOtpId === msg.id ? (
+                            <Check className="h-3 w-3" />
+                          ) : (
+                            <ShieldCheck className="h-3 w-3" />
+                          )}
+                          <span>OTP</span>
+                          <span className="font-mono tracking-wider">
+                            {otp}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })
           )}
         </div>
       </div>
-    </aside>
+    </section>
   );
 }

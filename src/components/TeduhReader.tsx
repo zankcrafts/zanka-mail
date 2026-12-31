@@ -6,6 +6,7 @@ import {
   Code2,
   Copy,
   FileText,
+  MailOpen,
   Maximize2,
   Minimize2,
   ShieldCheck,
@@ -14,7 +15,6 @@ import {
 } from "lucide-react";
 import { extractOtp, type EmailMessage } from "@/lib/mail-utils";
 import { getInitials } from "./TeduhInbox";
-import { ZankaLogo } from "./ZankaLogo";
 
 interface TeduhReaderProps {
   message: EmailMessage | null;
@@ -39,28 +39,21 @@ export function TeduhReader({
   if (!message) {
     return (
       <main
-        aria-label="Email Reader"
-        className="ide-reader-atmosphere flex h-full flex-1 flex-col items-center justify-center px-6 text-center"
+        aria-label="Baca email"
+        className="glacier-glass flex h-full flex-1 flex-col items-center justify-center rounded-3xl px-8 py-12 text-center"
       >
-        <div className="glass-surface flex flex-col items-center rounded-3xl border border-white/10 px-10 py-9">
-          <div className="animate-soft-float relative">
-            <div className="pointer-events-none absolute -inset-7 rounded-full bg-gradient-to-tr from-cyan-400/28 via-purple-500/22 to-pink-500/18 blur-2xl" />
-            <ZankaLogo className="relative h-20 w-20 drop-shadow-[0_0_24px_rgba(56,189,248,0.4)]" />
-          </div>
-
-          <p className="mt-5 text-sm font-semibold tracking-wide text-ide-fg">
-            Ready to receive packets
-          </p>
-          <p className="mt-1.5 font-mono text-xs text-ide-comment">
-            {`// Select an email on the left to inspect its payload`}
-          </p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1 font-mono text-[11px] text-ide-comment backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_10px_#34d399]" />
-            <span>
-              stream: <span className="text-ide-cyan">public.emails</span>
-            </span>
-          </div>
+        <div className="animate-gentle-bob relative flex h-24 w-24 items-center justify-center rounded-full border border-white/95 bg-gradient-to-br from-white via-sky-50 to-sky-100/90 text-sky-500 shadow-[0_18px_40px_-14px_rgba(2,132,199,0.28)]">
+          <MailOpen className="h-10 w-10" strokeWidth={1.5} />
+          <span className="absolute -right-1 top-2 h-5 w-5 rounded-full border border-white/90 bg-sky-200/80 shadow-sm" />
+          <span className="absolute -left-2 bottom-4 h-3.5 w-3.5 rounded-full border border-white/90 bg-white/90 shadow-sm" />
         </div>
+
+        <h2 className="mt-6 text-lg font-bold tracking-tight text-slate-900">
+          Belum ada email masuk
+        </h2>
+        <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-slate-500">
+          Pesan baru akan muncul otomatis di sini.
+        </p>
       </main>
     );
   }
@@ -78,41 +71,41 @@ export function TeduhReader({
 
   return (
     <main
-      aria-label="Email Reader"
-      className="ide-reader-atmosphere flex h-full min-w-0 flex-1 flex-col"
+      aria-label="Baca email"
+      className="glacier-glass flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-3xl"
     >
       {/* Reader Header */}
-      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-5 py-4 sm:px-7 sm:py-5">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-sky-100/90 bg-white/55 px-5 py-5 sm:px-7">
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ide-purple/18 font-mono text-xs font-bold text-ide-purple ring-1 ring-ide-purple/30">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-100 to-sky-200 text-sm font-bold text-sky-700 ring-2 ring-white">
             {getInitials(message.fromName)}
           </span>
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-base font-bold leading-snug tracking-tight text-ide-fg sm:text-lg">
+            <h1 className="text-lg font-bold leading-snug tracking-tight text-slate-900 sm:text-xl">
               {message.subject}
             </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11.5px]">
-              <span className="font-semibold text-ide-amber">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+              <span className="font-semibold text-slate-700">
                 {message.fromName}
               </span>
-              <span className="text-ide-cyan">&lt;{message.fromAddress}&gt;</span>
-              <span className="text-ide-comment">·</span>
-              <span className="text-ide-amber/80">{message.receivedAt}</span>
+              <span className="text-sky-600">{message.fromAddress}</span>
+              <span>·</span>
+              <span>{message.receivedAt}</span>
             </div>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           {hasHtml && (
-            <div className="mr-1 inline-flex rounded-lg border border-ide-border bg-ide-bg p-0.5 font-mono text-[10.5px]">
+            <div className="mr-1 inline-flex rounded-full border border-sky-100 bg-white/80 p-0.5 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setViewMode("html")}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
                   showHtml
-                    ? "bg-ide-purple/20 text-ide-purple"
-                    : "text-ide-comment hover:text-ide-fg"
+                    ? "bg-sky-600 text-white shadow-sm"
+                    : "text-slate-500 hover:text-sky-700"
                 }`}
               >
                 <Code2 className="h-3 w-3" />
@@ -121,14 +114,14 @@ export function TeduhReader({
               <button
                 type="button"
                 onClick={() => setViewMode("text")}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
                   !showHtml
-                    ? "bg-ide-purple/20 text-ide-purple"
-                    : "text-ide-comment hover:text-ide-fg"
+                    ? "bg-sky-600 text-white shadow-sm"
+                    : "text-slate-500 hover:text-sky-700"
                 }`}
               >
                 <FileText className="h-3 w-3" />
-                <span>TEXT</span>
+                <span>Teks</span>
               </button>
             </div>
           )}
@@ -136,25 +129,25 @@ export function TeduhReader({
           <button
             type="button"
             onClick={() => onDelete(message.id)}
-            title="Hapus"
-            aria-label="Hapus"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-ide-border bg-ide-bg text-ide-pink/85 transition-colors hover:border-ide-pink/50 hover:bg-ide-pink/15 hover:text-ide-pink"
+            title="Hapus pesan"
+            aria-label="Hapus pesan"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/80 text-slate-500 shadow-sm transition-colors hover:bg-rose-50 hover:text-rose-600"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="h-4 w-4" />
           </button>
 
           {onToggleExpand && (
             <button
               type="button"
               onClick={onToggleExpand}
-              title={expanded ? "Keluar layar penuh" : "Penuh"}
-              aria-label={expanded ? "Keluar layar penuh" : "Penuh"}
-              className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-ide-border bg-ide-bg text-ide-purple transition-colors hover:border-ide-purple/50 hover:bg-ide-elevated lg:inline-flex"
+              title={expanded ? "Perkecil tampilan" : "Perluas tampilan"}
+              aria-label={expanded ? "Perkecil tampilan" : "Perluas tampilan"}
+              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/80 text-sky-600 shadow-sm transition-colors hover:bg-white lg:inline-flex"
             >
               {expanded ? (
-                <Minimize2 className="h-3.5 w-3.5" />
+                <Minimize2 className="h-4 w-4" />
               ) : (
-                <Maximize2 className="h-3.5 w-3.5" />
+                <Maximize2 className="h-4 w-4" />
               )}
             </button>
           )}
@@ -165,7 +158,7 @@ export function TeduhReader({
               onClick={onCloseMobile}
               title="Tutup"
               aria-label="Tutup"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-ide-border bg-ide-bg text-ide-comment transition-colors hover:text-ide-pink lg:hidden"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/80 text-slate-500 shadow-sm transition-colors hover:bg-sky-50 hover:text-slate-800 lg:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -176,18 +169,18 @@ export function TeduhReader({
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-8 sm:py-7">
         <div className="mx-auto max-w-3xl">
-          {/* OTP Spotlight Banner */}
+          {/* Ocean Blue OTP Spotlight Banner */}
           {otp && (
-            <div className="ide-otp-banner mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-ide-green/35 px-5 py-4">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200/90 bg-gradient-to-r from-sky-50/95 via-white/90 to-cyan-50/90 px-5 py-4 shadow-md shadow-sky-200/40">
               <div className="flex items-center gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ide-green/15 text-ide-green ring-1 ring-ide-green/30">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0284c7] text-white shadow-sm shadow-sky-300/70">
                   <ShieldCheck className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ide-green">
-                    OTP_DETECTED
+                  <p className="text-xs font-semibold text-sky-700">
+                    Kode OTP Terdeteksi
                   </p>
-                  <p className="mt-0.5 font-mono text-3xl font-bold tracking-[0.22em] text-ide-cyan">
+                  <p className="mt-0.5 font-mono text-3xl font-bold tracking-[0.2em] text-slate-900">
                     {otp}
                   </p>
                 </div>
@@ -196,26 +189,26 @@ export function TeduhReader({
               <button
                 type="button"
                 onClick={handleCopyOtp}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-ide-green px-4 font-mono text-xs font-bold text-ide-bg transition-opacity hover:opacity-90 active:scale-95"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#0284c7] px-5 text-xs font-bold text-white shadow-md shadow-sky-300/60 transition-all hover:bg-sky-700 active:scale-95"
               >
                 {copiedOtp ? (
                   <>
                     <Check className="h-4 w-4" />
-                    <span>COPIED</span>
+                    <span>Tersalin</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    <span>COPY_OTP</span>
+                    <span>Salin Kode</span>
                   </>
                 )}
               </button>
             </div>
           )}
 
-          {/* HTML (sandboxed) or Plain Text Body */}
+          {/* Email Content */}
           {showHtml && message.bodyHtml ? (
-            <div className="overflow-hidden rounded-xl border border-ide-border bg-white">
+            <div className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-sm">
               <iframe
                 title={message.subject}
                 srcDoc={message.bodyHtml}
@@ -224,8 +217,8 @@ export function TeduhReader({
               />
             </div>
           ) : (
-            <div className="glass-surface rounded-2xl border border-white/10 p-5 sm:p-6">
-              <div className="whitespace-pre-line font-sans text-[14.5px] leading-[1.85] text-ide-fg">
+            <div className="rounded-2xl border border-white/90 bg-white/80 p-5 shadow-sm sm:p-7">
+              <div className="whitespace-pre-line text-[15px] leading-[1.85] text-slate-700">
                 {message.body}
               </div>
             </div>

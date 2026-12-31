@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Code2, Globe, Lock, LogOut } from "lucide-react";
+import { BookOpen, Globe, Lock, LogOut } from "lucide-react";
 import { UnifiedSidebarInbox } from "./UnifiedSidebarInbox";
 import { type InboxFilter } from "./TeduhInbox";
 import { TeduhReader } from "./TeduhReader";
@@ -130,7 +130,7 @@ export function TempMailApp() {
       if (error) {
         console.error("Gagal mengambil email dari Supabase:", error.message);
         if (options?.showToast) {
-          notify("Gagal memuat inbox", "info");
+          notify("Gagal memuat kotak masuk", "info");
         }
         return;
       }
@@ -138,7 +138,7 @@ export function TempMailApp() {
       const rows = (data ?? []) as SupabaseEmailRow[];
       setMessages(rows.map((row) => mapSupabaseEmailToMessage(row, false)));
       if (options?.showToast) {
-        notify("Inbox diperbarui", "info");
+        notify("Kotak masuk diperbarui", "info");
       }
     },
     [notify]
@@ -157,7 +157,10 @@ export function TempMailApp() {
           const json = (await res.json()) as { domains?: unknown };
           if (Array.isArray(json.domains)) {
             const parsed = json.domains
-              .filter((d): d is string => typeof d === "string" && d.trim().length > 0)
+              .filter(
+                (d): d is string =>
+                  typeof d === "string" && d.trim().length > 0
+              )
               .map((d) => d.trim().toLowerCase());
             if (parsed.length > 0) {
               availableDomains = parsed;
@@ -276,7 +279,7 @@ export function TempMailApp() {
             if (prev.some((m) => m.id === incoming.id)) return prev;
             return [incoming, ...prev];
           });
-          notify("New packet received");
+          notify("Email baru masuk");
         }
       )
       .subscribe();
@@ -331,7 +334,7 @@ export function TempMailApp() {
     const ok = await copyText(email);
     if (ok) {
       setCopiedEmail(true);
-      notify("Copied to clipboard");
+      notify("Alamat email berhasil disalin");
       if (copiedTimerRef.current) window.clearTimeout(copiedTimerRef.current);
       copiedTimerRef.current = window.setTimeout(() => {
         setCopiedEmail(false);
@@ -342,27 +345,27 @@ export function TempMailApp() {
   const handleCopyOtp = useCallback(
     async (otp: string) => {
       const ok = await copyText(otp);
-      if (ok) notify(`OTP ${otp} copied`);
+      if (ok) notify(`Kode OTP ${otp} disalin`);
     },
     [notify]
   );
 
   const handleRandomize = useCallback(() => {
     const generated = generateRandomEmail(domain, domains);
-    activateEmail(generated.username, generated.domain, "Generated new inbox");
+    activateEmail(generated.username, generated.domain, "Alamat baru dibuat");
   }, [activateEmail, domain, domains]);
 
   const handleChangeDomain = useCallback(
     (nextDomain: string) => {
       if (nextDomain === domain) return;
-      activateEmail(username, nextDomain, `@${nextDomain}`);
+      activateEmail(username, nextDomain, `Domain diubah ke @${nextDomain}`);
     },
     [activateEmail, domain, username]
   );
 
   const handleApplyCustom = useCallback(
     (nextUsername: string, nextDomain: string) => {
-      activateEmail(nextUsername, nextDomain, "Inbox updated");
+      activateEmail(nextUsername, nextDomain, "Alamat berhasil diperbarui");
     },
     [activateEmail]
   );
@@ -371,7 +374,7 @@ export function TempMailApp() {
     (address: string) => {
       const [u, d] = address.split("@");
       if (!u || !d || address === email) return;
-      activateEmail(u, d, `Switched to ${u}`);
+      activateEmail(u, d, `Beralih ke ${u}`);
     },
     [activateEmail, email]
   );
@@ -380,7 +383,7 @@ export function TempMailApp() {
     const currentOnly = [email];
     setHistory(currentOnly);
     saveEmailAndHistory(email, currentOnly);
-    notify("History cleared", "info");
+    notify("Riwayat dibersihkan", "info");
   }, [email, notify, saveEmailAndHistory]);
 
   const handleSelectMessage = useCallback((id: string) => {
@@ -397,7 +400,7 @@ export function TempMailApp() {
         const { error } = await supabase.from("emails").delete().eq("id", id);
         if (error) {
           console.error("Gagal menghapus email:", error.message);
-          notify("Delete failed", "info");
+          notify("Gagal menghapus pesan", "info");
           return;
         }
       }
@@ -410,7 +413,7 @@ export function TempMailApp() {
         }
         return remaining;
       });
-      notify("Message deleted", "info");
+      notify("Pesan dihapus", "info");
     },
     [notify, selectedId]
   );
@@ -423,7 +426,7 @@ export function TempMailApp() {
         .ilike("recipient", email);
       if (error) {
         console.error("Gagal mengosongkan inbox:", error.message);
-        notify("Clear failed", "info");
+        notify("Gagal mengosongkan kotak masuk", "info");
         return;
       }
     }
@@ -431,7 +434,7 @@ export function TempMailApp() {
     setSelectedId(null);
     setMobileModalOpen(false);
     setReaderExpanded(false);
-    notify("Inbox cleared", "info");
+    notify("Kotak masuk dikosongkan", "info");
   }, [email, notify]);
 
   const handleRefresh = useCallback(async () => {
@@ -504,8 +507,8 @@ export function TempMailApp() {
       setAccessMode(json.mode ?? nextMode);
       notify(
         nextMode === "public"
-          ? "Web sekarang PUBLIC (terbuka)"
-          : "Web sekarang PRIVATE (terkunci)"
+          ? "Web sekarang terbuka untuk publik"
+          : "Web sekarang dikunci privat"
       );
     } catch {
       notify("Gagal menghubungi server", "info");
@@ -515,146 +518,128 @@ export function TempMailApp() {
   }, [accessMode, isAuthenticated, notify, router, togglingMode]);
 
   return (
-    <div className="liquid-bg relative flex min-h-[100dvh] w-full flex-col text-ide-fg lg:h-screen lg:overflow-hidden">
-      {/* Ambient Liquid Aurora Orbs */}
+    <div className="glacier-bg relative flex min-h-[100dvh] w-full flex-col text-slate-900">
+      {/* Soft floating glacier bubbles */}
       <div
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         aria-hidden="true"
       >
-        <div className="aurora-orb-cyan absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-cyan-400/12 blur-[140px]" />
-        <div className="aurora-orb-purple absolute -right-32 top-1/4 h-[30rem] w-[30rem] rounded-full bg-purple-500/14 blur-[150px]" />
-        <div className="aurora-orb-cyan absolute -bottom-32 left-1/3 h-[24rem] w-[24rem] rounded-full bg-pink-500/10 blur-[140px]" />
+        <div className="animate-bubble-1 absolute -left-20 -top-16 h-80 w-80 rounded-full bg-[#bae6fd]/45 blur-3xl" />
+        <div className="animate-bubble-2 absolute -right-24 top-20 h-96 w-96 rounded-full bg-[#7dd3fc]/35 blur-3xl" />
+        <div className="animate-bubble-3 absolute bottom-[-4rem] left-1/3 h-80 w-80 rounded-full bg-white/75 blur-3xl" />
+        <div className="animate-bubble-2 absolute left-1/4 top-1/3 h-40 w-40 rounded-full border border-white/60 bg-white/25" />
+        <div className="animate-bubble-1 absolute right-1/4 bottom-24 h-28 w-28 rounded-full border border-white/60 bg-sky-100/35" />
       </div>
 
-      {/* Liquid Glass Header Bar */}
-      <header className="glass-bar sticky top-0 z-30 flex h-13 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 sm:px-5">
-        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-          {/* macOS Window Control Dots */}
-          <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-ide-pink" />
-            <span className="h-2.5 w-2.5 rounded-full bg-ide-amber" />
-            <span className="h-2.5 w-2.5 rounded-full bg-ide-green" />
-          </div>
-
-          <span className="hidden h-4 w-px bg-white/12 sm:block" aria-hidden="true" />
-
-          {/* Custom Zanka SVG Logo + ZANKA.MAIL Wordmark */}
+      {/* Clean Compact Header */}
+      <header className="glacier-header sticky top-0 z-30">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-90"
+            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            <ZankaLogo className="h-7 w-7 shrink-0" />
-            <span className="inline-flex items-center font-mono text-[13.5px] font-bold tracking-[0.07em] text-ide-fg sm:text-[15px]">
-              <span>ZANKA</span>
-              <span className="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]" />
-              <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                MAIL
+            <ZankaLogo className="h-9 w-9 shrink-0 drop-shadow-sm" />
+            <span className="text-[18px] font-extrabold tracking-tight text-[#0f172a]">
+              Zanka Mail
+            </span>
+          </Link>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {authEnabled && (isAuthenticated || accessMode === "public") && (
+              <button
+                type="button"
+                onClick={() => void handleToggleAccessMode()}
+                disabled={togglingMode}
+                title={
+                  isAuthenticated
+                    ? accessMode === "private"
+                      ? "Klik untuk membuka mode Publik"
+                      : "Klik untuk mengunci mode Privat"
+                    : "Masuk untuk mengubah mode akses"
+                }
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/90 bg-white/75 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700 disabled:opacity-60"
+              >
+                {accessMode === "private" ? (
+                  <>
+                    <Lock className="h-3.5 w-3.5 text-sky-600" />
+                    <span className="hidden sm:inline">Privat</span>
+                  </>
+                ) : (
+                  <>
+                    <Globe className="h-3.5 w-3.5 text-emerald-600" />
+                    <span className="hidden sm:inline">Publik</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <Link
+              href="/api-docs"
+              title="Panduan API"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/90 bg-white/75 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-white hover:text-sky-700"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-sky-600" />
+              <span className="hidden sm:inline">API</span>
+            </Link>
+
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                title="Keluar"
+                aria-label="Keluar"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/75 text-slate-500 shadow-sm transition-all hover:bg-rose-50 hover:text-rose-600"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            )}
+
+            <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/90 bg-white/80 px-3 text-xs font-semibold text-slate-700 shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
+              <span>Aktif</span>
             </span>
-          </Link>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {authEnabled && (isAuthenticated || accessMode === "public") && (
-            <button
-              type="button"
-              onClick={() => void handleToggleAccessMode()}
-              disabled={togglingMode}
-              title={
-                isAuthenticated
-                  ? accessMode === "private"
-                    ? "Klik untuk membuka web jadi PUBLIC"
-                    : "Klik untuk mengunci web jadi PRIVATE"
-                  : "Login untuk mengubah mode akses"
-              }
-              className={`ide-btn-glow inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2 font-mono text-[10.5px] font-semibold transition-all disabled:opacity-60 sm:px-2.5 ${
-                accessMode === "private"
-                  ? "border-ide-amber/40 bg-ide-amber/12 text-ide-amber hover:bg-ide-amber/20"
-                  : "border-ide-cyan/40 bg-ide-cyan/12 text-ide-cyan hover:bg-ide-cyan/20"
-              }`}
-            >
-              {accessMode === "private" ? (
-                <>
-                  <Lock className="h-3 w-3" />
-                  <span className="hidden sm:inline">PRIVATE</span>
-                </>
-              ) : (
-                <>
-                  <Globe className="h-3 w-3" />
-                  <span className="hidden sm:inline">PUBLIC</span>
-                </>
-              )}
-            </button>
-          )}
-
-          <Link
-            href="/api-docs"
-            title="API Docs"
-            className="ide-btn-glow inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.04] px-2 font-mono text-[11px] font-medium text-ide-purple transition-all hover:border-ide-purple/50 hover:bg-white/[0.08] sm:px-2.5"
-          >
-            <Code2 className="h-3 w-3" />
-            <span className="hidden sm:inline">api-docs.md</span>
-          </Link>
-
-          {isAuthenticated && (
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              title="Kunci / Logout"
-              aria-label="Kunci / Logout"
-              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/12 bg-white/[0.04] text-ide-comment transition-all hover:border-ide-pink/50 hover:bg-ide-pink/15 hover:text-ide-pink"
-            >
-              <LogOut className="h-3 w-3" />
-            </button>
-          )}
-
-          <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2 font-mono text-[10px] font-semibold text-ide-green sm:px-2.5 sm:text-[10.5px]">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ide-green opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#34d399]" />
-            </span>
-            <span>LIVE</span>
-          </span>
+          </div>
         </div>
       </header>
 
-      {/* Main Workspace (Scrollable on mobile, split 2-panel on desktop) */}
-      <div className="relative z-10 flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
+      {/* Main Content */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 pb-8 pt-5 sm:px-6 lg:h-[calc(100vh-4rem)] lg:flex-row lg:pb-6">
         {!readerExpanded && (
-          <div className="flex min-h-0 flex-1 flex-col lg:flex-none lg:overflow-hidden">
-            <UnifiedSidebarInbox
-              username={username}
-              domain={domain}
-              domains={domains}
-              loadingDomains={loadingDomains}
-              email={email}
-              history={history}
-              copied={copiedEmail}
-              ready={ready}
-              messages={filteredMessages}
-              totalCount={messages.length}
-              loadingInbox={loadingInbox}
-              selectedId={selectedId}
-              filter={filter}
-              refreshing={refreshing}
-              onCopy={handleCopyEmail}
-              onRandomize={handleRandomize}
-              onChangeDomain={handleChangeDomain}
-              onApplyCustom={handleApplyCustom}
-              onSelectHistory={handleSelectHistory}
-              onClearHistory={handleClearHistory}
-              onFilterChange={setFilter}
-              onSelectMessage={handleSelectMessage}
-              onRefresh={() => void handleRefresh()}
-              onClearInbox={() => void handleClearInbox()}
-              onCopyOtp={handleCopyOtp}
-              onNotify={notify}
-            />
-          </div>
+          <UnifiedSidebarInbox
+            username={username}
+            domain={domain}
+            domains={domains}
+            loadingDomains={loadingDomains}
+            email={email}
+            history={history}
+            copied={copiedEmail}
+            ready={ready}
+            messages={filteredMessages}
+            totalCount={messages.length}
+            loadingInbox={loadingInbox}
+            selectedId={selectedId}
+            filter={filter}
+            refreshing={refreshing}
+            onCopy={handleCopyEmail}
+            onRandomize={handleRandomize}
+            onChangeDomain={handleChangeDomain}
+            onApplyCustom={handleApplyCustom}
+            onSelectHistory={handleSelectHistory}
+            onClearHistory={handleClearHistory}
+            onFilterChange={setFilter}
+            onSelectMessage={handleSelectMessage}
+            onRefresh={() => void handleRefresh()}
+            onClearInbox={() => void handleClearInbox()}
+            onCopyOtp={handleCopyOtp}
+            onNotify={notify}
+          />
         )}
 
-        {/* Desktop Right Panel: Email Reader */}
-        <div className="hidden min-h-0 min-w-0 flex-1 overflow-hidden lg:flex">
+        {/* Desktop Reader Panel */}
+        <div className="hidden min-h-0 min-w-0 flex-1 lg:flex">
           <TeduhReader
             message={selectedMessage}
             expanded={readerExpanded}
@@ -665,38 +650,16 @@ export function TempMailApp() {
         </div>
       </div>
 
-      {/* Liquid Glass Responsive Status Bar */}
-      <footer className="glass-bar relative z-20 flex h-8 shrink-0 items-center justify-between gap-2 whitespace-nowrap border-t border-white/10 px-3 font-mono text-[10.5px] text-ide-comment sm:px-5">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <span className="neon-text-green inline-flex shrink-0 items-center gap-1.5 font-semibold text-ide-green">
-            <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#34d399]" />
-            <span>LISTENING</span>
-          </span>
-          <span className="hidden truncate sm:inline">
-            supabase: <span className="text-ide-cyan">public.emails</span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1">
-            <span className="text-ide-purple">rows:</span>
-            <span className="text-ide-amber">{messages.length}</span>
-          </span>
-        </div>
-
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="truncate text-ide-cyan">@{domain}</span>
-          <span className="hidden shrink-0 sm:inline">UTF-8</span>
-        </div>
-      </footer>
-
       {/* Mobile Slide-up Reader Modal */}
       {mobileModalOpen && selectedMessage && (
         <div
-          className="fixed inset-0 z-40 flex flex-col bg-black/50 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col bg-sky-950/25 backdrop-blur-sm lg:hidden"
           role="dialog"
           aria-modal="true"
           onClick={() => setMobileModalOpen(false)}
         >
           <div
-            className="animate-slide-up mt-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-2xl border-t border-ide-border bg-ide-main shadow-2xl"
+            className="animate-slide-up mt-8 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-3xl bg-[#f0f9ff] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <TeduhReader
