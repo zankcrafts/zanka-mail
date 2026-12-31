@@ -82,7 +82,7 @@ export function TeduhReader({
       className="ide-reader-atmosphere flex h-full min-w-0 flex-1 flex-col"
     >
       {/* Reader Header */}
-      <div className="glass-bar flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-7 sm:py-5">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-5 py-4 sm:px-7 sm:py-5">
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ide-purple/18 font-mono text-xs font-bold text-ide-purple ring-1 ring-ide-purple/30">
             {getInitials(message.fromName)}

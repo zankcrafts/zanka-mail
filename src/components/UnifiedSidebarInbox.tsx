@@ -204,10 +204,10 @@ export function UnifiedSidebarInbox({
   return (
     <aside className="glass-panel flex w-full flex-col lg:h-full lg:w-[410px] lg:shrink-0 lg:border-r lg:border-white/10">
       {/* Active Email Block (Liquid Glass Card) */}
-      <div className="shrink-0 border-b border-white/10 p-3.5">
+      <div className="shrink-0 border-b border-white/10 p-4">
         <div ref={qrRef} className="relative">
           <div className="ide-gradient-border">
-            <div className="ide-email-card p-3.5">
+            <div className="ide-email-card p-4">
             {/* Syntax Header */}
             <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
               <span>

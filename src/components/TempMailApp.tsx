@@ -515,20 +515,20 @@ export function TempMailApp() {
   }, [accessMode, isAuthenticated, notify, router, togglingMode]);
 
   return (
-    <div className="liquid-bg flex min-h-[100dvh] w-full flex-col overflow-x-clip text-ide-fg lg:h-screen lg:overflow-hidden">
-      {/* Ambient Liquid Aurora Orbs behind Glass Panels */}
+    <div className="liquid-bg relative flex min-h-[100dvh] w-full flex-col text-ide-fg lg:h-screen lg:overflow-hidden">
+      {/* Ambient Liquid Aurora Orbs */}
       <div
-        className="pointer-events-none fixed inset-0 overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         aria-hidden="true"
       >
-        <div className="aurora-orb-cyan absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/18 blur-[110px]" />
-        <div className="aurora-orb-purple absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-purple-500/20 blur-[125px]" />
-        <div className="aurora-orb-cyan absolute bottom-[-6rem] left-1/3 h-72 w-72 rounded-full bg-pink-500/14 blur-[115px]" />
+        <div className="aurora-orb-cyan absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-cyan-400/12 blur-[140px]" />
+        <div className="aurora-orb-purple absolute -right-32 top-1/4 h-[30rem] w-[30rem] rounded-full bg-purple-500/14 blur-[150px]" />
+        <div className="aurora-orb-cyan absolute -bottom-32 left-1/3 h-[24rem] w-[24rem] rounded-full bg-pink-500/10 blur-[140px]" />
       </div>
 
       {/* Liquid Glass Header Bar */}
-      <header className="glass-bar sticky top-0 z-30 flex h-13 shrink-0 items-center justify-between border-b border-white/10 px-3.5 sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
+      <header className="glass-bar sticky top-0 z-30 flex h-13 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 sm:px-5">
+        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           {/* macOS Window Control Dots */}
           <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-ide-pink" />
@@ -536,25 +536,25 @@ export function TempMailApp() {
             <span className="h-2.5 w-2.5 rounded-full bg-ide-green" />
           </div>
 
-          <span className="hidden h-4 w-px bg-ide-border sm:block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-white/12 sm:block" aria-hidden="true" />
 
           {/* Custom Zanka SVG Logo + ZANKA.MAIL Wordmark */}
           <Link
             href="/"
-            className="inline-flex items-center gap-2 transition-opacity hover:opacity-90"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-90"
           >
             <ZankaLogo className="h-7 w-7 shrink-0" />
-            <span className="inline-flex items-center font-mono text-[14px] font-bold tracking-[0.08em] text-ide-fg sm:text-[15px]">
+            <span className="inline-flex items-center font-mono text-[13.5px] font-bold tracking-[0.07em] text-ide-fg sm:text-[15px]">
               <span>ZANKA</span>
               <span className="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]" />
-              <span className="bg-gradient-to-r from-sky-400 to-purple-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
                 MAIL
               </span>
             </span>
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {authEnabled && (isAuthenticated || accessMode === "public") && (
             <button
               type="button"
@@ -567,7 +567,7 @@ export function TempMailApp() {
                     : "Klik untuk mengunci web jadi PRIVATE"
                   : "Login untuk mengubah mode akses"
               }
-              className={`ide-btn-glow inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 font-mono text-[10.5px] font-semibold transition-all disabled:opacity-60 ${
+              className={`ide-btn-glow inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2 font-mono text-[10.5px] font-semibold transition-all disabled:opacity-60 sm:px-2.5 ${
                 accessMode === "private"
                   ? "border-ide-amber/40 bg-ide-amber/12 text-ide-amber hover:bg-ide-amber/20"
                   : "border-ide-cyan/40 bg-ide-cyan/12 text-ide-cyan hover:bg-ide-cyan/20"
@@ -589,7 +589,8 @@ export function TempMailApp() {
 
           <Link
             href="/api-docs"
-            className="ide-btn-glow inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-purple transition-all hover:border-ide-purple/55 hover:bg-ide-elevated"
+            title="API Docs"
+            className="ide-btn-glow inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.04] px-2 font-mono text-[11px] font-medium text-ide-purple transition-all hover:border-ide-purple/50 hover:bg-white/[0.08] sm:px-2.5"
           >
             <Code2 className="h-3 w-3" />
             <span className="hidden sm:inline">api-docs.md</span>
@@ -601,16 +602,16 @@ export function TempMailApp() {
               onClick={() => void handleLogout()}
               title="Kunci / Logout"
               aria-label="Kunci / Logout"
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-ide-border bg-ide-panel text-ide-comment transition-all hover:border-ide-pink/50 hover:bg-ide-pink/15 hover:text-ide-pink"
+              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/12 bg-white/[0.04] text-ide-comment transition-all hover:border-ide-pink/50 hover:bg-ide-pink/15 hover:text-ide-pink"
             >
               <LogOut className="h-3 w-3" />
             </button>
           )}
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-ide-green">
+          <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2 font-mono text-[10px] font-semibold text-ide-green sm:px-2.5 sm:text-[10.5px]">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ide-green opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#9ece6a]" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#34d399]" />
             </span>
             <span>LIVE</span>
           </span>
@@ -665,24 +666,24 @@ export function TempMailApp() {
       </div>
 
       {/* Liquid Glass Responsive Status Bar */}
-      <footer className="glass-bar relative z-20 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/10 px-3.5 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] font-mono text-[10.5px] text-ide-comment sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="neon-text-green inline-flex items-center gap-1.5 font-semibold text-ide-green">
+      <footer className="glass-bar relative z-20 flex h-8 shrink-0 items-center justify-between gap-2 whitespace-nowrap border-t border-white/10 px-3 font-mono text-[10.5px] text-ide-comment sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <span className="neon-text-green inline-flex shrink-0 items-center gap-1.5 font-semibold text-ide-green">
             <span className="h-1.5 w-1.5 rounded-full bg-ide-green shadow-[0_0_8px_#34d399]" />
             <span>LISTENING</span>
           </span>
           <span className="hidden truncate sm:inline">
             supabase: <span className="text-ide-cyan">public.emails</span>
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex shrink-0 items-center gap-1">
             <span className="text-ide-purple">rows:</span>
             <span className="text-ide-amber">{messages.length}</span>
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="truncate text-ide-cyan">@{domain}</span>
-          <span className="hidden sm:inline">UTF-8</span>
+          <span className="hidden shrink-0 sm:inline">UTF-8</span>
         </div>
       </footer>
 
