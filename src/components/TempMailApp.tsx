@@ -621,7 +621,7 @@ export function TempMailApp() {
       {/* Main Workspace (Scrollable on mobile, split 2-panel on desktop) */}
       <div className="relative z-10 flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
         {!readerExpanded && (
-          <div className="flex flex-1 flex-col pb-2 lg:min-h-0 lg:flex-none lg:overflow-hidden lg:pb-0">
+          <div className="flex min-h-0 flex-1 flex-col lg:flex-none lg:overflow-hidden">
             <UnifiedSidebarInbox
               username={username}
               domain={domain}
