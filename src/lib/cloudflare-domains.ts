@@ -61,7 +61,7 @@ async function isZoneRoutedForTempMail(
       headers: {
         Authorization: `Bearer ${token}`,
       },
-      next: { revalidate: 300 },
+      next: { revalidate: 60 },
     }
   );
 
@@ -90,7 +90,7 @@ async function isZoneRoutedForTempMail(
       headers: {
         Authorization: `Bearer ${token}`,
       },
-      next: { revalidate: 300 },
+      next: { revalidate: 60 },
     }
   );
 
@@ -117,7 +117,7 @@ export async function getActiveEmailDomains(): Promise<string[]> {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-        next: { revalidate: 300 },
+        next: { revalidate: 60 },
       }
     );
 
