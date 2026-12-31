@@ -1,7 +1,7 @@
 /**
- * Short, natural person-name email local-part generator with 2-digit numbers.
+ * Short, single-word natural person-name email local-part generator with 2-digit numbers.
  * Uses crypto.getRandomValues for strong uniform randomness.
- * Format: namadepan.namabelakang48 (contoh: dimas.hakim48, nadia.sari27)
+ * Format: namadepan48 (contoh: dimas48, nadia27, bagas83)
  */
 
 export const FIRST_NAMES = [
@@ -316,26 +316,15 @@ function randomBase36Suffix(length = 2): string {
   return result;
 }
 
-function pickDistinctNamePair(): { first: string; last: string } {
-  const first = FIRST_NAMES[secureRandomInt(FIRST_NAMES.length)];
-  let last = LAST_NAMES[secureRandomInt(LAST_NAMES.length)];
-
-  for (let guard = 0; guard < 10 && last === first; guard++) {
-    last = LAST_NAMES[secureRandomInt(LAST_NAMES.length)];
-  }
-
-  return { first, last };
-}
-
 /**
- * Generates a short, natural person email local part with 2-digit numbers.
- * - attempt 0–17: namadepan.namabelakang48 (contoh: dimas.hakim48)
- * - attempt 18+ : namadepan.namabelakang48k7 (fallback super jarang)
+ * Generates a short, single-word natural person email local part with 2-digit numbers.
+ * - attempt 0–17: nama48 (contoh: dimas48, nadia27)
+ * - attempt 18+ : nama48k7 (fallback super jarang, tetap satu kata)
  */
 export function generatePersonLocalPart(attempt = 0): string {
-  const { first, last } = pickDistinctNamePair();
+  const name = FIRST_NAMES[secureRandomInt(FIRST_NAMES.length)];
   const digits = randomTwoDigits();
-  const base = `${first}.${last}${digits}`;
+  const base = `${name}${digits}`;
 
   if (attempt <= 17) {
     return base;
