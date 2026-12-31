@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Globe, Lock, LogOut } from "lucide-react";
+import { Globe, Lock, LogOut } from "lucide-react";
 import { UnifiedSidebarInbox } from "./UnifiedSidebarInbox";
 import { type InboxFilter } from "./TeduhInbox";
 import { TeduhReader } from "./TeduhReader";
@@ -597,15 +597,6 @@ export function TempMailApp() {
                 )}
               </button>
             )}
-
-            <Link
-              href="/api-docs"
-              title="Panduan API"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-sky-200/15 bg-white/[0.06] px-2.5 text-xs font-semibold text-slate-100 transition-all hover:bg-sky-400/15 sm:px-3"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-sky-300" />
-              <span className="hidden sm:inline">API</span>
-            </Link>
 
             {isAuthenticated && (
               <button
