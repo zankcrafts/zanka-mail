@@ -114,9 +114,9 @@ export default function LoginPage() {
                     className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-ide-comment transition-colors hover:bg-ide-elevated hover:text-ide-fg"
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
                       <Eye className="h-4 w-4" />
+                    ) : (
+                      <EyeOff className="h-4 w-4" />
                     )}
                   </button>
                 </div>
