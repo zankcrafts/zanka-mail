@@ -31,7 +31,8 @@ end;
 $$;
 
 revoke all on function public.claim_email_address(text) from public;
-grant execute on function public.claim_email_address(text) to anon, authenticated;
+grant execute on function public.claim_email_address(text) to anon, authenticated, service_role;
+grant select, insert, delete on table public.used_addresses to service_role;
 
 -- Opsional: backfill alamat yang sudah pernah menerima pesan di tabel public.emails
 -- agar tidak dipakai ulang oleh generator acak.

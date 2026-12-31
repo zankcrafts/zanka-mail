@@ -85,7 +85,8 @@ export async function POST(request: Request) {
   }
 
   const serviceClient = getServerSupabase();
-  const anonClient = serviceClient ? null : getAnonSupabase();
+  const anonClient = getAnonSupabase();
+  let useServiceRole = Boolean(serviceClient);
   let useLocalOnly = !serviceClient && !anonClient;
   let lastCandidate = "";
 
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (serviceClient) {
+    if (useServiceRole && serviceClient) {
       const { error } = await serviceClient
         .from("used_addresses")
         .insert({ address: candidate });
@@ -130,7 +131,22 @@ export async function POST(request: Request) {
         continue;
       }
 
-      if (isMissingRelationOrFunctionError(error.code, error.message)) {
+      if (error.code === "42501" && anonClient) {
+        // service_role lacks direct table grant; fall back to security-definer RPC
+        useServiceRole = false;
+      } else if (isMissingRelationOrFunctionError(error.code, error.message)) {
+        useLocalOnly = true;
+        return NextResponse.json(
+          { address: candidate, dedupMode: "local-only" as const },
+          {
+            headers: { "Cache-Control": "private, no-store" },
+          }
+        );
+      } else {
+        console.warn(
+          "[address/generate] Gagal mengklaim alamat via service role, fallback lokal:",
+          error.message
+        );
         useLocalOnly = true;
         return NextResponse.json(
           { address: candidate, dedupMode: "local-only" as const },
@@ -139,18 +155,6 @@ export async function POST(request: Request) {
           }
         );
       }
-
-      console.warn(
-        "[address/generate] Gagal mengklaim alamat via service role, fallback lokal:",
-        error.message
-      );
-      useLocalOnly = true;
-      return NextResponse.json(
-        { address: candidate, dedupMode: "local-only" as const },
-        {
-          headers: { "Cache-Control": "private, no-store" },
-        }
-      );
     }
 
     if (anonClient) {
