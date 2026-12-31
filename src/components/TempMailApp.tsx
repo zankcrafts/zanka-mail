@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Code2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Code2, LogOut } from "lucide-react";
 import { UnifiedSidebarInbox } from "./UnifiedSidebarInbox";
 import { type InboxFilter } from "./TeduhInbox";
 import { TeduhReader } from "./TeduhReader";
@@ -50,6 +51,7 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 export function TempMailApp() {
+  const router = useRouter();
   const [ready, setReady] = useState(false);
   const [domains, setDomains] = useState<string[]>([...AVAILABLE_DOMAINS]);
   const [loadingDomains, setLoadingDomains] = useState(true);
@@ -435,6 +437,15 @@ export function TempMailApp() {
     setRefreshing(false);
   }, [email, fetchEmails, refreshing]);
 
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
+  }, [router]);
+
   return (
     <div className="flex min-h-[100dvh] w-full flex-col bg-ide-bg text-ide-fg lg:h-screen lg:overflow-hidden">
       {/* Window / Brand Header Bar */}
@@ -473,6 +484,16 @@ export function TempMailApp() {
             <Code2 className="h-3 w-3" />
             <span className="hidden sm:inline">api-docs.md</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            title="Kunci / Logout"
+            aria-label="Kunci / Logout"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-ide-border bg-ide-panel text-ide-comment transition-all hover:border-ide-pink/50 hover:bg-ide-pink/15 hover:text-ide-pink"
+          >
+            <LogOut className="h-3 w-3" />
+          </button>
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-ide-green">
             <span className="relative flex h-1.5 w-1.5">
