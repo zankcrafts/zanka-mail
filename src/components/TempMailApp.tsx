@@ -12,9 +12,13 @@ import { ZankaLogo } from "./ZankaLogo";
 import {
   AVAILABLE_DOMAINS,
   extractOtp,
-  generateRandomEmail,
   type EmailMessage,
 } from "@/lib/mail-utils";
+import {
+  generatePersonLocalPart,
+  isValidEmailAddress,
+  normalizeEmailAddress,
+} from "@/lib/random-name";
 import {
   mapSupabaseEmailToMessage,
   supabase,
@@ -23,7 +27,59 @@ import {
 
 const STORAGE_EMAIL_KEY = "teduhmail-active-email";
 const STORAGE_HISTORY_KEY = "teduhmail-session-history";
+const STORAGE_USED_KEY = "zanka-used-addresses";
 const MAX_HISTORY = 10;
+const MAX_USED_STORAGE = 500;
+const MAX_USED_EXCLUDE = 200;
+
+function loadUsedAddresses(): string[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_USED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is string => typeof item === "string" && item.includes("@"))
+      .map(normalizeEmailAddress);
+  } catch {
+    return [];
+  }
+}
+
+function recordUsedAddress(address: string, extraSeed: string[] = []): string[] {
+  const normalized = normalizeEmailAddress(address);
+  const existing = loadUsedAddresses();
+  const merged = Array.from(
+    new Set([normalized, ...existing, ...extraSeed.map(normalizeEmailAddress)])
+  )
+    .filter((item) => item.includes("@"))
+    .slice(0, MAX_USED_STORAGE);
+
+  try {
+    window.localStorage.setItem(STORAGE_USED_KEY, JSON.stringify(merged));
+  } catch {
+    // Ignore storage errors
+  }
+
+  return merged;
+}
+
+function generateLocalUniqueEmail(
+  targetDomain: string,
+  excludeSet: Set<string>
+): { username: string; domain: string; address: string } {
+  const cleanDomain = targetDomain.trim().toLowerCase();
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const username = generatePersonLocalPart(attempt);
+    const address = normalizeEmailAddress(`${username}@${cleanDomain}`);
+    if (isValidEmailAddress(address) && !excludeSet.has(address)) {
+      return { username, domain: cleanDomain, address };
+    }
+  }
+  const username = generatePersonLocalPart(30);
+  const address = normalizeEmailAddress(`${username}@${cleanDomain}`);
+  return { username, domain: cleanDomain, address };
+}
 
 async function copyText(text: string): Promise<boolean> {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -65,6 +121,7 @@ export function TempMailApp() {
   const [readerExpanded, setReaderExpanded] = useState(false);
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [accessMode, setAccessMode] = useState<"public" | "private">("private");
@@ -75,6 +132,7 @@ export function TempMailApp() {
 
   const toastTimerRef = useRef<number | null>(null);
   const copiedTimerRef = useRef<number | null>(null);
+  const generatingRef = useRef(false);
 
   const email = `${username}@${domain}`;
 
@@ -106,10 +164,49 @@ export function TempMailApp() {
     []
   );
 
-  const pushHistory = useCallback(
-    (nextEmail: string, prev: string[]): string[] => {
-      const deduped = [nextEmail, ...prev.filter((item) => item !== nextEmail)];
-      return deduped.slice(0, MAX_HISTORY);
+  const requestUniqueAddress = useCallback(
+    async (
+      targetDomain: string,
+      extraExclude: string[] = []
+    ): Promise<{ username: string; domain: string; address: string }> => {
+      const localUsed = loadUsedAddresses();
+      const excludeList = Array.from(
+        new Set(
+          [...localUsed, ...extraExclude]
+            .map(normalizeEmailAddress)
+            .filter((item) => item.includes("@"))
+        )
+      ).slice(0, MAX_USED_EXCLUDE);
+
+      const excludeSet = new Set(excludeList);
+
+      try {
+        const res = await fetch("/api/address/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            domain: targetDomain,
+            exclude: excludeList,
+          }),
+        });
+
+        if (res.ok) {
+          const json = (await res.json()) as { address?: unknown };
+          if (typeof json.address === "string") {
+            const cleaned = normalizeEmailAddress(json.address);
+            if (isValidEmailAddress(cleaned) && !excludeSet.has(cleaned)) {
+              const [u, d] = cleaned.split("@");
+              if (u && d) {
+                return { username: u, domain: d, address: cleaned };
+              }
+            }
+          }
+        }
+      } catch {
+        // Network error — fallback to client-side natural name generator
+      }
+
+      return generateLocalUniqueEmail(targetDomain, excludeSet);
     },
     []
   );
@@ -205,16 +302,23 @@ export function TempMailApp() {
       }
 
       if (!initialUsername) {
-        const generated = generateRandomEmail(
+        const generated = await requestUniqueAddress(
           availableDomains[0],
-          availableDomains
+          savedHistory
         );
+        if (!active) return;
         initialUsername = generated.username;
         initialDomain = generated.domain;
       }
 
-      const activeAddress = `${initialUsername}@${initialDomain}`;
-      const mergedHistory = pushHistory(activeAddress, savedHistory);
+      const activeAddress = normalizeEmailAddress(
+        `${initialUsername}@${initialDomain}`
+      );
+      recordUsedAddress(activeAddress, savedHistory);
+      const mergedHistory = [
+        activeAddress,
+        ...savedHistory.filter((item) => item !== activeAddress),
+      ].slice(0, MAX_HISTORY);
       saveEmailAndHistory(activeAddress, mergedHistory);
 
       setDomains(availableDomains);
@@ -230,7 +334,7 @@ export function TempMailApp() {
     return () => {
       active = false;
     };
-  }, [pushHistory, saveEmailAndHistory]);
+  }, [requestUniqueAddress, saveEmailAndHistory]);
 
   // Fetch emails from Supabase & subscribe to Realtime INSERT for active email
   useEffect(() => {
@@ -321,21 +425,25 @@ export function TempMailApp() {
 
   const activateEmail = useCallback(
     (nextUsername: string, nextDomain: string, toastMessage?: string) => {
-      const nextEmail = `${nextUsername}@${nextDomain}`;
-      setUsername(nextUsername);
-      setDomain(nextDomain);
+      const cleanUsername = nextUsername.trim().toLowerCase();
+      const cleanDomain = nextDomain.trim().toLowerCase();
+      const nextEmail = `${cleanUsername}@${cleanDomain}`;
+      setUsername(cleanUsername);
+      setDomain(cleanDomain);
       setSelectedId(null);
       setMobileModalOpen(false);
       setReaderExpanded(false);
       setMessages([]);
       setHistory((prev) => {
-        const nextHistory = pushHistory(nextEmail, prev);
+        recordUsedAddress(nextEmail, prev);
+        const deduped = [nextEmail, ...prev.filter((item) => item !== nextEmail)];
+        const nextHistory = deduped.slice(0, MAX_HISTORY);
         saveEmailAndHistory(nextEmail, nextHistory);
         return nextHistory;
       });
       if (toastMessage) notify(toastMessage);
     },
-    [notify, pushHistory, saveEmailAndHistory]
+    [notify, saveEmailAndHistory]
   );
 
   const handleCopyEmail = useCallback(async () => {
@@ -358,10 +466,19 @@ export function TempMailApp() {
     [notify]
   );
 
-  const handleRandomize = useCallback(() => {
-    const generated = generateRandomEmail(domain, domains);
-    activateEmail(generated.username, generated.domain, "Alamat baru dibuat");
-  }, [activateEmail, domain, domains]);
+  const handleRandomize = useCallback(async () => {
+    if (generatingRef.current) return;
+    generatingRef.current = true;
+    setGenerating(true);
+
+    try {
+      const generated = await requestUniqueAddress(domain, [email, ...history]);
+      activateEmail(generated.username, generated.domain, "Alamat baru dibuat");
+    } finally {
+      generatingRef.current = false;
+      setGenerating(false);
+    }
+  }, [activateEmail, domain, email, history, requestUniqueAddress]);
 
   const handleChangeDomain = useCallback(
     (nextDomain: string) => {
@@ -645,8 +762,9 @@ export function TempMailApp() {
             selectedId={selectedId}
             filter={filter}
             refreshing={refreshing}
+            generating={generating}
             onCopy={handleCopyEmail}
-            onRandomize={handleRandomize}
+            onRandomize={() => void handleRandomize()}
             onChangeDomain={handleChangeDomain}
             onApplyCustom={handleApplyCustom}
             onSelectHistory={handleSelectHistory}

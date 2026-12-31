@@ -46,6 +46,7 @@ interface UnifiedSidebarInboxProps {
   selectedId: string | null;
   filter: InboxFilter;
   refreshing: boolean;
+  generating?: boolean;
   onCopy: () => void;
   onRandomize: () => void;
   onChangeDomain: (domain: string) => void;
@@ -96,6 +97,7 @@ export function UnifiedSidebarInbox({
   selectedId,
   filter,
   refreshing,
+  generating = false,
   onCopy,
   onRandomize,
   onChangeDomain,
@@ -324,10 +326,15 @@ export function UnifiedSidebarInbox({
             <button
               type="button"
               onClick={onRandomize}
-              disabled={!ready}
-              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.08] active:scale-[0.98] disabled:opacity-50"
+              disabled={!ready || generating}
+              aria-busy={generating}
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.08] active:scale-[0.98] disabled:cursor-wait disabled:opacity-50"
             >
-              <Shuffle className="h-3.5 w-3.5 text-slate-300" />
+              <Shuffle
+                className={`h-3.5 w-3.5 text-slate-300 ${
+                  generating ? "animate-spin" : ""
+                }`}
+              />
               <span>Acak</span>
             </button>
 

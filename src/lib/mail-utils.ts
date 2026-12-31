@@ -1,3 +1,5 @@
+import { generatePersonLocalPart } from "./random-name";
+
 export const AVAILABLE_DOMAINS = [
   "zankstore.my.id",
 ] as const;
@@ -16,46 +18,14 @@ export interface EmailMessage {
   unread: boolean;
 }
 
-const ADJECTIVES = [
-  "teduh",
-  "tenang",
-  "sejuk",
-  "sunyi",
-  "embun",
-  "senja",
-  "pagi",
-  "awan",
-  "rimba",
-  "bening",
-  "damai",
-  "angin",
-];
-
-const NOUNS = [
-  "daun",
-  "telaga",
-  "bukit",
-  "cemara",
-  "lembah",
-  "kaca",
-  "mentari",
-  "bintang",
-  "langit",
-  "ombak",
-  "fajar",
-  "kertas",
-];
-
-export function generateRandomUsername(): string {
-  const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
-  const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
-  const num = Math.floor(100 + Math.random() * 900);
-  return `${adj}.${noun}${num}`;
+export function generateRandomUsername(attempt = 0): string {
+  return generatePersonLocalPart(attempt);
 }
 
 export function generateRandomEmail(
   domain?: string,
-  allowedDomains: readonly string[] = AVAILABLE_DOMAINS
+  allowedDomains: readonly string[] = AVAILABLE_DOMAINS,
+  attempt = 0
 ): {
   username: string;
   domain: string;
@@ -65,8 +35,8 @@ export function generateRandomEmail(
   const chosenDomain =
     domain && pool.includes(domain)
       ? domain
-      : pool[Math.floor(Math.random() * pool.length)];
-  const username = generateRandomUsername();
+      : pool[0];
+  const username = generateRandomUsername(attempt);
   return {
     username,
     domain: chosenDomain,
