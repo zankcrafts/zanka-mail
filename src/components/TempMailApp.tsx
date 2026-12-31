@@ -693,17 +693,15 @@ export function TempMailApp() {
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {authEnabled && (isAuthenticated || accessMode === "public") && (
+            {authEnabled && isAuthenticated && (
               <button
                 type="button"
                 onClick={() => void handleToggleAccessMode()}
                 disabled={togglingMode}
                 title={
-                  isAuthenticated
-                    ? accessMode === "private"
-                      ? "Klik untuk membuka mode Publik"
-                      : "Klik untuk mengunci mode Privat"
-                    : "Masuk untuk mengubah mode akses"
+                  accessMode === "private"
+                    ? "Klik untuk membuka mode Publik"
+                    : "Klik untuk mengunci mode Privat"
                 }
                 className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/[0.08] disabled:opacity-60 sm:px-3"
               >
