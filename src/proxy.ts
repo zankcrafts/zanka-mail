@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getAccessMode } from "@/lib/access-mode";
 import {
   isAuthEnabled,
   SESSION_COOKIE_NAME,
@@ -8,10 +9,11 @@ import {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Never gate bot REST API (/api/v1/* uses x-api-key auth) or auth/static routes
+  // Never gate bot REST API (/api/v1/* uses x-api-key auth), auth, settings check, or static routes
   if (
     pathname.startsWith("/api/v1/") ||
     pathname.startsWith("/api/auth/") ||
+    pathname === "/api/settings/access-mode" ||
     pathname === "/login" ||
     pathname.startsWith("/_next/") ||
     pathname === "/icon.svg" ||
@@ -22,6 +24,12 @@ export async function proxy(request: NextRequest) {
 
   // If APP_PASSWORD is not configured yet, allow access without crashing
   if (!isAuthEnabled()) {
+    return NextResponse.next();
+  }
+
+  // Check live Public / Private toggle from Supabase
+  const mode = await getAccessMode();
+  if (mode === "public") {
     return NextResponse.next();
   }
 

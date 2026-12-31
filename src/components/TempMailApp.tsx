@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Code2, LogOut } from "lucide-react";
+import { Code2, Globe, Lock, LogOut } from "lucide-react";
 import { UnifiedSidebarInbox } from "./UnifiedSidebarInbox";
 import { type InboxFilter } from "./TeduhInbox";
 import { TeduhReader } from "./TeduhReader";
@@ -66,6 +66,10 @@ export function TempMailApp() {
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [accessMode, setAccessMode] = useState<"public" | "private">("private");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authEnabled, setAuthEnabled] = useState(false);
+  const [togglingMode, setTogglingMode] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
@@ -446,6 +450,70 @@ export function TempMailApp() {
     }
   }, [router]);
 
+  useEffect(() => {
+    let active = true;
+    const loadAccessMode = async () => {
+      try {
+        const res = await fetch("/api/settings/access-mode", {
+          cache: "no-store",
+        });
+        if (!res.ok || !active) return;
+        const json = (await res.json()) as {
+          mode?: "public" | "private";
+          authenticated?: boolean;
+          authEnabled?: boolean;
+        };
+        if (json.mode === "public" || json.mode === "private") {
+          setAccessMode(json.mode);
+        }
+        setIsAuthenticated(Boolean(json.authenticated));
+        setAuthEnabled(Boolean(json.authEnabled));
+      } catch {
+        // Ignore transient status fetch failure
+      }
+    };
+    void loadAccessMode();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleAccessMode = useCallback(async () => {
+    if (togglingMode) return;
+    if (!isAuthenticated) {
+      router.push("/login?next=/");
+      return;
+    }
+
+    const nextMode = accessMode === "private" ? "public" : "private";
+    setTogglingMode(true);
+    try {
+      const res = await fetch("/api/settings/access-mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: nextMode }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        mode?: "public" | "private";
+        error?: string;
+      };
+      if (!res.ok) {
+        notify(json.error || "Gagal mengubah mode", "info");
+        return;
+      }
+      setAccessMode(json.mode ?? nextMode);
+      notify(
+        nextMode === "public"
+          ? "Web sekarang PUBLIC (terbuka)"
+          : "Web sekarang PRIVATE (terkunci)"
+      );
+    } catch {
+      notify("Gagal menghubungi server", "info");
+    } finally {
+      setTogglingMode(false);
+    }
+  }, [accessMode, isAuthenticated, notify, router, togglingMode]);
+
   return (
     <div className="flex min-h-[100dvh] w-full flex-col bg-ide-bg text-ide-fg lg:h-screen lg:overflow-hidden">
       {/* Window / Brand Header Bar */}
@@ -477,6 +545,38 @@ export function TempMailApp() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
+          {authEnabled && (isAuthenticated || accessMode === "public") && (
+            <button
+              type="button"
+              onClick={() => void handleToggleAccessMode()}
+              disabled={togglingMode}
+              title={
+                isAuthenticated
+                  ? accessMode === "private"
+                    ? "Klik untuk membuka web jadi PUBLIC"
+                    : "Klik untuk mengunci web jadi PRIVATE"
+                  : "Login untuk mengubah mode akses"
+              }
+              className={`ide-btn-glow inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 font-mono text-[10.5px] font-semibold transition-all disabled:opacity-60 ${
+                accessMode === "private"
+                  ? "border-ide-amber/40 bg-ide-amber/12 text-ide-amber hover:bg-ide-amber/20"
+                  : "border-ide-cyan/40 bg-ide-cyan/12 text-ide-cyan hover:bg-ide-cyan/20"
+              }`}
+            >
+              {accessMode === "private" ? (
+                <>
+                  <Lock className="h-3 w-3" />
+                  <span className="hidden sm:inline">PRIVATE</span>
+                </>
+              ) : (
+                <>
+                  <Globe className="h-3 w-3" />
+                  <span className="hidden sm:inline">PUBLIC</span>
+                </>
+              )}
+            </button>
+          )}
+
           <Link
             href="/api-docs"
             className="ide-btn-glow inline-flex h-7 items-center gap-1.5 rounded-md border border-ide-border bg-ide-panel px-2.5 font-mono text-[11px] font-medium text-ide-purple transition-all hover:border-ide-purple/55 hover:bg-ide-elevated"
@@ -485,15 +585,17 @@ export function TempMailApp() {
             <span className="hidden sm:inline">api-docs.md</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => void handleLogout()}
-            title="Kunci / Logout"
-            aria-label="Kunci / Logout"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-ide-border bg-ide-panel text-ide-comment transition-all hover:border-ide-pink/50 hover:bg-ide-pink/15 hover:text-ide-pink"
-          >
-            <LogOut className="h-3 w-3" />
-          </button>
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              title="Kunci / Logout"
+              aria-label="Kunci / Logout"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-ide-border bg-ide-panel text-ide-comment transition-all hover:border-ide-pink/50 hover:bg-ide-pink/15 hover:text-ide-pink"
+            >
+              <LogOut className="h-3 w-3" />
+            </button>
+          )}
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-ide-green/35 bg-ide-green/12 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-ide-green">
             <span className="relative flex h-1.5 w-1.5">
