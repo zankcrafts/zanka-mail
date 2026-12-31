@@ -7,6 +7,8 @@ interface ZankaLogoProps {
   size?: number;
   /** Tampilkan teks "Zanka Mail" di samping ikon */
   showText?: boolean;
+  /** Aktifkan animasi mengambang & kilau kaca (default: true) */
+  animated?: boolean;
   /** Class tambahan untuk wrapper */
   className?: string;
 }
@@ -14,9 +16,10 @@ interface ZankaLogoProps {
 export function ZankaLogo({
   size = 36,
   showText = true,
+  animated = true,
   className = '',
 }: ZankaLogoProps) {
-  const uid = useId().replace(/:/g, '');
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const idBubble = `${uid}-bubble`;
   const idBubbleRim = `${uid}-bubble-rim`;
   const idSmallBubble = `${uid}-small-bubble`;
@@ -25,6 +28,19 @@ export function ZankaLogo({
   const idEnvFlap = `${uid}-env-flap`;
   const idEnvClip = `${uid}-env-clip`;
   const idEnvShadow = `${uid}-env-shadow`;
+
+  const topBubbleAnim = animated
+    ? 'animate-[zanka-bubble-top_4.2s_ease-in-out_infinite] motion-reduce:animate-none'
+    : '';
+  const bottomBubbleAnim = animated
+    ? 'animate-[zanka-bubble-bottom_5.2s_ease-in-out_-1.6s_infinite] motion-reduce:animate-none'
+    : '';
+  const topSheenAnim = animated
+    ? 'animate-[zanka-sheen-top_6s_ease-in-out_infinite] motion-reduce:animate-none'
+    : '';
+  const bottomSheenAnim = animated
+    ? 'animate-[zanka-sheen-bottom_6s_ease-in-out_-1s_infinite] motion-reduce:animate-none'
+    : '';
 
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
@@ -36,7 +52,7 @@ export function ZankaLogo({
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-label="Logo Zanka Mail"
-        className="shrink-0"
+        className="shrink-0 overflow-visible"
       >
         <defs>
           <radialGradient
@@ -124,26 +140,33 @@ export function ZankaLogo({
           </filter>
         </defs>
 
-        <circle
-          cx="103"
-          cy="21"
-          r="8"
-          fill={`url(#${idSmallBubble})`}
-          stroke="#bae6fd"
-          strokeWidth="1.2"
-        />
-        <circle cx="100.3" cy="18.3" r="1.9" fill="#ffffff" opacity="0.9" />
+        {/* Gelembung kecil kanan atas */}
+        <g className={`origin-center [transform-box:fill-box] ${topBubbleAnim}`}>
+          <circle
+            cx="103"
+            cy="21"
+            r="8"
+            fill={`url(#${idSmallBubble})`}
+            stroke="#bae6fd"
+            strokeWidth="1.2"
+          />
+          <circle cx="100.3" cy="18.3" r="1.9" fill="#ffffff" opacity="0.9" />
+        </g>
 
-        <circle
-          cx="16"
-          cy="96"
-          r="5"
-          fill={`url(#${idSmallBubble})`}
-          stroke="#bae6fd"
-          strokeWidth="1"
-        />
-        <circle cx="14.3" cy="94.3" r="1.3" fill="#ffffff" opacity="0.9" />
+        {/* Gelembung kecil kiri bawah */}
+        <g className={`origin-center [transform-box:fill-box] ${bottomBubbleAnim}`}>
+          <circle
+            cx="16"
+            cy="96"
+            r="5"
+            fill={`url(#${idSmallBubble})`}
+            stroke="#bae6fd"
+            strokeWidth="1"
+          />
+          <circle cx="14.3" cy="94.3" r="1.3" fill="#ffffff" opacity="0.9" />
+        </g>
 
+        {/* Bola gelembung kaca utama */}
         <circle
           cx="60"
           cy="60"
@@ -153,6 +176,7 @@ export function ZankaLogo({
           strokeWidth="2"
         />
 
+        {/* Amplop putih di dalam gelembung */}
         <g filter={`url(#${idEnvShadow})`}>
           <g clipPath={`url(#${idEnvClip})`}>
             <rect x="34" y="42" width="52" height="36" rx="6" fill={`url(#${idEnvBody})`} />
@@ -189,21 +213,28 @@ export function ZankaLogo({
           />
         </g>
 
-        <path
-          d="M 27.4 44.8 A 36 36 0 0 1 50.7 25.2"
-          stroke="#ffffff"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          opacity="0.82"
-        />
-        <circle cx="24.8" cy="53.5" r="2.4" fill="#ffffff" opacity="0.78" />
-        <path
-          d="M 95.7 73 A 38 38 0 0 1 69.8 96.7"
-          stroke="#e0f2fe"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          opacity="0.58"
-        />
+        {/* Kilau kaca kiri atas */}
+        <g className={`origin-center [transform-box:view-box] ${topSheenAnim}`}>
+          <path
+            d="M 27.4 44.8 A 36 36 0 0 1 50.7 25.2"
+            stroke="#ffffff"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            opacity="0.82"
+          />
+          <circle cx="24.8" cy="53.5" r="2.4" fill="#ffffff" opacity="0.78" />
+        </g>
+
+        {/* Pantulan cahaya tipis kanan bawah */}
+        <g className={`origin-center [transform-box:view-box] ${bottomSheenAnim}`}>
+          <path
+            d="M 95.7 73 A 38 38 0 0 1 69.8 96.7"
+            stroke="#e0f2fe"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            opacity="0.58"
+          />
+        </g>
       </svg>
 
       {showText && (
