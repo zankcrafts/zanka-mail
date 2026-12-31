@@ -1,8 +1,11 @@
 /**
- * Short, single-word natural person-name email local-part generator with 2-digit numbers.
+ * Pronounceable KVKVKV + 2-digit email local-part generator.
  * Uses crypto.getRandomValues for strong uniform randomness.
- * Format: namadepan48 (contoh: dimas48, nadia27, bagas83)
+ * Format: K1 V1 K2 V2 K3 V3 + (10..99) -> 8 chars lowercase (contoh: sovela15, harija52)
  */
+
+const CONSONANTS = "bcdfghjklmnpqrstvwxyz";
+const VOWELS = "aeiou";
 
 export const FIRST_NAMES = [
   // Nama Indonesia pendek (pria)
@@ -296,15 +299,8 @@ function secureRandomInt(maxExclusive: number): number {
 }
 
 function randomTwoDigits(): string {
-  // 2 digit angka acak (10–98), hindari angka kembar seperti 11, 22, 33
-  for (let i = 0; i < 12; i++) {
-    const num = 10 + secureRandomInt(89);
-    const text = String(num);
-    if (text[0] !== text[1]) {
-      return text;
-    }
-  }
-  return String(24 + secureRandomInt(73));
+  // Angka acak 2 digit dari 10 sampai 99
+  return String(10 + secureRandomInt(90));
 }
 
 function randomBase36Suffix(length = 2): string {
@@ -317,14 +313,22 @@ function randomBase36Suffix(length = 2): string {
 }
 
 /**
- * Generates a short, single-word natural person email local part with 2-digit numbers.
- * - attempt 0–17: nama48 (contoh: dimas48, nadia27)
- * - attempt 18+ : nama48k7 (fallback super jarang, tetap satu kata)
+ * Generates a KVKVKV + 2-digit local part (8 chars, all lowercase).
+ * - K: "bcdfghjklmnpqrstvwxyz"
+ * - V: "aeiou"
+ * - 2 digits: 10..99
+ * Example: sovela15, harija52
+ * - attempt 18+: appends 2 base36 chars as ultra-rare collision fallback
  */
 export function generatePersonLocalPart(attempt = 0): string {
-  const name = FIRST_NAMES[secureRandomInt(FIRST_NAMES.length)];
+  const k1 = CONSONANTS[secureRandomInt(CONSONANTS.length)];
+  const v1 = VOWELS[secureRandomInt(VOWELS.length)];
+  const k2 = CONSONANTS[secureRandomInt(CONSONANTS.length)];
+  const v2 = VOWELS[secureRandomInt(VOWELS.length)];
+  const k3 = CONSONANTS[secureRandomInt(CONSONANTS.length)];
+  const v3 = VOWELS[secureRandomInt(VOWELS.length)];
   const digits = randomTwoDigits();
-  const base = `${name}${digits}`;
+  const base = `${k1}${v1}${k2}${v2}${k3}${v3}${digits}`;
 
   if (attempt <= 17) {
     return base;
